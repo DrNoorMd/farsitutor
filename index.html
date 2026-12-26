@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فارسی آموز · Farsi Tutor — Mahdavia Prose &amp; Classical Sufi Poetry</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg: #FAF6EE;
+      --surface: #FFFFFF;
+      --surface-warm: #F4ECE0;
+      --emerald: #0F5132;
+      --emerald-light: #196B45;
+      --emerald-soft: #E6F2EB;
+      --gold: #A97E2C;
+      --gold-soft: #F7EFE0;
+      --ink: #1F2937;
+      --muted: #5C6570;
+      --border: #E5DCCB;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .font-fa {
+      font-family: 'Vazirmatn', 'Noto Naskh Arabic', 'Tahoma', 'Arial', sans-serif;
+      direction: rtl;
+      unicode-bidi: isolate;
+      line-height: 1.95;
+    }
+
+    .font-ur {
+      font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Noto Naskh Arabic', 'Vazirmatn', 'Tahoma', sans-serif;
+      direction: rtl;
+      unicode-bidi: isolate;
+      line-height: 2.05;
+    }
+
+    .manuscript-header {
+      background: linear-gradient(135deg, #0D442B 0%, #145A32 60%, #1B6B3E 100%);
+      border-bottom: 3px solid var(--gold);
+    }
+
+    .tab-btn {
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background-color: var(--emerald);
+      color: #FFFFFF;
+      border-color: var(--emerald);
+      box-shadow: 0 2px 6px rgba(15, 81, 50, 0.22);
+    }
+    .tab-btn:not(.active):hover {
+      background-color: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(31, 41, 55, 0.04);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover {
+      border-color: #D5C7AD;
+      box-shadow: 0 4px 16px rgba(31, 41, 55, 0.07);
+    }
+
+    .word-chip {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0.35rem 0.65rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FCFBF8;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .word-chip:hover {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      transform: translateY(-1px);
+    }
+    .word-chip.selected {
+      border-color: var(--emerald);
+      background: var(--emerald);
+      color: #FFFFFF;
+    }
+    .word-chip.selected span {
+      color: #FFFFFF !important;
+    }
+
+    .flashcard-scene {
+      perspective: 1200px;
+      min-height: 300px;
+    }
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      min-height: 300px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+    .flashcard-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 81, 50, 0.08);
+    }
+    .flashcard-front {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAF5EC 100%);
+      border-top: 4px solid var(--emerald);
+    }
+    .flashcard-back {
+      background: linear-gradient(180deg, #F3F8F5 0%, #FFFFFF 100%);
+      border-top: 4px solid var(--gold);
+      transform: rotateY(180deg);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1F2937;
+      color: #FFFFFF;
+      padding: 0.6rem 1.1rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 60;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @media (max-width: 640px) {
+      .flashcard-scene, .flashcard-inner { min-height: 280px; }
+      .flashcard-face { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="manuscript-header text-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <span class="font-fa text-2xl sm:text-3xl font-bold tracking-tight text-amber-200">فارسی آموز</span>
+            <span class="text-white/40">|</span>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Farsi Tutor</h1>
+          </div>
+          <p class="text-sm text-emerald-100/90 mt-1 max-w-2xl">
+            Learn classical Persian through your Mahdavia texts (<em>Naqliyat</em>, <em>Hashia Insaf Nama</em>) and Pre-Mahdavia Sufi masters (Rumi, Saadi, Attar) — bridged with Urdu &amp; English.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-3 py-2 text-center min-w-[82px]">
+            <div id="stat-learned" class="text-lg font-bold text-amber-200">0/13</div>
+            <div class="text-[11px] text-emerald-100">Lessons</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-3 py-2 text-center min-w-[82px]">
+            <div id="stat-cards" class="text-lg font-bold text-amber-200">0/32</div>
+            <div class="text-[11px] text-emerald-100">Cards</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-3 py-2 text-center min-w-[82px]">
+            <div id="stat-quiz" class="text-lg font-bold text-amber-200">—</div>
+            <div class="text-[11px] text-emerald-100">Best Quiz</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Bar -->
+  <nav class="sticky top-0 z-30 bg-[#FAF6EE]/95 backdrop-blur border-b border-[#E5DCCB]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <button type="button" data-tab="lessons" class="tab-btn active px-3.5 py-2 rounded-lg text-sm font-semibold border border-transparent">Phrase Lessons</button>
+        <button type="button" data-tab="poetry" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold border border-[#E5DCCB] bg-white text-slate-700">Sufi Poetry</button>
+        <button type="button" data-tab="grammar" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold border border-[#E5DCCB] bg-white text-slate-700">Grammar Lab</button>
+        <button type="button" data-tab="flashcards" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold border border-[#E5DCCB] bg-white text-slate-700">Flashcards</button>
+        <button type="button" data-tab="quiz" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-semibold border border-[#E5DCCB] bg-white text-slate-700">Quiz</button>
+      </div>
+      <label class="hidden sm:inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer shrink-0 select-none">
+        <input id="toggle-translit" type="checkbox" checked class="w-4 h-4 accent-[#0F5132] rounded" />
+        Transliteration
+      </label>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- TAB 1: PHRASE LESSONS -->
+    <section id="view-lessons" class="space-y-5">
+      <div class="card p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="filter-level" class="text-sm border border-[#E5DCCB] rounded-lg px-3 py-2 bg-[#FCFBF8] focus:outline-none focus:border-[#0F5132]">
+            <option value="all">All Levels</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+          <select id="filter-theme" class="text-sm border border-[#E5DCCB] rounded-lg px-3 py-2 bg-[#FCFBF8] focus:outline-none focus:border-[#0F5132]">
+            <option value="all">All Themes</option>
+            <option value="Tawakkul">Tawakkul</option>
+            <option value="Zikr &amp; Ishq">Zikr &amp; Ishq</option>
+            <option value="Truth &amp; Proof">Truth &amp; Proof</option>
+            <option value="Adab &amp; Unity">Adab &amp; Unity</option>
+            <option value="Wisdom">Wisdom</option>
+          </select>
+          <label class="inline-flex sm:hidden items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer ml-1">
+            <input id="toggle-translit-mobile" type="checkbox" checked class="w-4 h-4 accent-[#0F5132] rounded" />
+            Translit
+          </label>
+        </div>
+        <div class="relative flex-1 max-w-sm">
+          <input id="lesson-search" type="text" placeholder="Search Farsi, Urdu, English, or #..." class="w-full text-sm border border-[#E5DCCB] rounded-lg pl-3.5 pr-8 py-2 bg-[#FCFBF8] focus:outline-none focus:border-[#0F5132]" />
+          <button id="lesson-search-clear" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-sm" title="Clear search">&times;</button>
+        </div>
+      </div>
+
+      <div id="lessons-count" class="text-xs font-medium text-slate-500 px-1"></div>
+      <div id="lessons-list" class="grid grid-cols-1 gap-5"></div>
+    </section>
+
+    <!-- TAB 2: SUFI POETRY -->
+    <section id="view-poetry" class="hidden space-y-5">
+      <div class="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-[#0F5132]">Classical Pre-Mahdavia Sufi Masters</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Verified couplets from Rumi (d. 672 AH), Saadi (d. 694 AH), and Attar (d. 618 AH) bridging classical verse to Mahdavia prose.</p>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" data-poet="all" class="poet-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[#0F5132] bg-[#0F5132] text-white">All Poets</button>
+          <button type="button" data-poet="Rumi" class="poet-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[#E5DCCB] bg-white text-slate-700">Rumi</button>
+          <button type="button" data-poet="Saadi" class="poet-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[#E5DCCB] bg-white text-slate-700">Saadi</button>
+          <button type="button" data-poet="Attar" class="poet-btn px-3 py-1.5 rounded-full text-xs font-semibold border border-[#E5DCCB] bg-white text-slate-700">Attar</button>
+        </div>
+      </div>
+      <div id="poetry-list" class="grid grid-cols-1 gap-5"></div>
+    </section>
+
+    <!-- TAB 3: GRAMMAR LAB -->
+    <section id="view-grammar" class="hidden space-y-5">
+      <div class="card p-4 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-[#0F5132]">Persian → Urdu Grammar Bridge</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Patterns extracted from 1,100 aligned paragraphs of <em>Hashia Insaf Nama</em> and <em>Naqliyat Miyan Abdur Rasheed</em> (<code>persian-to-urdu.md</code>).</p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0F5132] bg-[#E6F2EB] px-3 py-1.5 rounded-full cursor-pointer select-none">
+            <input id="grammar-quiz-toggle" type="checkbox" class="w-4 h-4 accent-[#0F5132] rounded" />
+            Self-Test Mode (Hide Urdu)
+          </label>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" data-gsub="formulas" class="gsub-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0F5132] text-white">Framing Formulas</button>
+            <button type="button" data-gsub="function" class="gsub-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4ECE0] text-slate-700">Function Words</button>
+            <button type="button" data-gsub="verbs" class="gsub-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4ECE0] text-slate-700">Verb Patterns</button>
+            <button type="button" data-gsub="lexical" class="gsub-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4ECE0] text-slate-700">Lexical Pairs</button>
+            <button type="button" data-gsub="ezafe" class="gsub-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F4ECE0] text-slate-700">Ezafe &amp; را Guide</button>
+          </div>
+          <input id="grammar-search" type="text" placeholder="Filter rows..." class="text-xs border border-[#E5DCCB] rounded-lg px-3 py-1.5 bg-[#FCFBF8] focus:outline-none focus:border-[#0F5132] w-full sm:w-48" />
+        </div>
+      </div>
+      <div id="grammar-content"></div>
+    </section>
+
+    <!-- TAB 4: FLASHCARDS -->
+    <section id="view-flashcards" class="hidden space-y-5">
+      <div class="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-semibold text-slate-600">Deck:</span>
+          <select id="fc-deck" class="text-sm border border-[#E5DCCB] rounded-lg px-3 py-1.5 bg-[#FCFBF8] focus:outline-none focus:border-[#0F5132]">
+            <option value="all">All Cards (32)</option>
+            <option value="Mahdavia">Mahdavia Phrases</option>
+            <option value="Vocab">Core Vocab &amp; Verbs</option>
+            <option value="Poetry">Sufi Poetry Terms</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="fc-shuffle" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#E5DCCB] bg-white hover:bg-[#F4ECE0]">Shuffle</button>
+          <button id="fc-reset" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[#E5DCCB] bg-white hover:bg-red-50 hover:text-red-700">Reset Progress</button>
+        </div>
+      </div>
+
+      <div class="max-w-2xl mx-auto space-y-4">
+        <div>
+          <div class="flex items-center justify-between text-xs text-slate-600 mb-1.5">
+            <span id="fc-counter">Card 1 of 32</span>
+            <span id="fc-mastery-label">0 mastered</span>
+          </div>
+          <div class="w-full h-2 bg-[#E5DCCB] rounded-full overflow-hidden">
+            <div id="fc-progress-bar" class="h-full bg-[#0F5132] transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="flashcard-scene">
+          <div id="flashcard-inner" class="flashcard-inner" tabindex="0" role="button" aria-label="Flip flashcard">
+            <div class="flashcard-face flashcard-front">
+              <span id="fc-front-badge" class="pill bg-[#E6F2EB] text-[#0F5132] mb-4">Mahdavia</span>
+              <div id="fc-front-farsi" class="font-fa text-2xl sm:text-3xl font-bold text-[#0F5132] px-2"></div>
+              <div id="fc-front-translit" class="text-sm text-slate-500 mt-3 italic"></div>
+              <div class="text-xs text-slate-400 mt-6">Click card or press <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border text-slate-600">Space</kbd> to flip</div>
+            </div>
+            <div class="flashcard-face flashcard-back">
+              <span id="fc-back-status" class="pill bg-[#F7EFE0] text-[#8C6621] mb-3">Meaning</span>
+              <div id="fc-back-urdu" class="font-ur text-xl sm:text-2xl font-semibold text-[#0F5132] mb-2"></div>
+              <div id="fc-back-english" class="text-base sm:text-lg font-semibold text-slate-800"></div>
+              <div id="fc-back-note" class="text-xs text-slate-500 mt-4 max-w-md border-t border-[#E5DCCB] pt-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="fc-prev" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-[#E5DCCB] bg-white hover:bg-[#F4ECE0]">← Prev</button>
+          <div class="flex items-center gap-2">
+            <button id="fc-review" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100">Needs Review</button>
+            <button id="fc-master" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#0F5132] text-white hover:bg-[#196B45]">Mastered ✓</button>
+          </div>
+          <button id="fc-next" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-[#E5DCCB] bg-white hover:bg-[#F4ECE0]">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: QUIZ -->
+    <section id="view-quiz" class="hidden space-y-5">
+      <div class="max-w-2xl mx-auto space-y-4">
+        <div class="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-semibold text-slate-600">Mode:</span>
+            <select id="quiz-mode" class="text-sm border border-[#E5DCCB] rounded-lg px-3 py-1.5 bg-[#FCFBF8] focus:outline-none focus:border-[#0F5132]">
+              <option value="mixed">Mixed (10 Questions)</option>
+              <option value="en">Farsi → English</option>
+              <option value="ur">Farsi → Urdu</option>
+              <option value="grammar">Grammar &amp; Function Words</option>
+            </select>
+          </div>
+          <button id="quiz-restart" type="button" class="text-xs font-semibold px-3.5 py-2 rounded-lg bg-[#0F5132] text-white hover:bg-[#196B45]">New Round</button>
+        </div>
+
+        <div id="quiz-container"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-8 text-center text-xs text-slate-500 border-t border-[#E5DCCB]/70 mt-8">
+    Grounded in your Drive texts (<em>Naqliyat Miyan Abdur Rasheed</em>, <em>persian-to-urdu.md</em>, <em>Masnavi_Ayat_Passages.md</em>) &amp; verified classical verses of Rumi, Saadi, and Attar. Progress saves locally in your browser.
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- GROUNDED DATA ---
+      const LESSONS = [
+        {
+          id: 'naq-68',
+          source: 'Naqliyat Miyan Abdur Rasheed #68',
+          level: 'Beginner',
+          theme: 'Tawakkul',
+          farsi: 'نقل است ہرچه خواهی از خدا خواه ، اگر دنیا خواهی از خدا خواه و اگر عقبی خواهی ازخدا خواه',
+          translit: 'Naql ast: har-che khwāhi az Khudā khwāh, agar dunyā khwāhi az Khudā khwāh wa agar ‘uqbā khwāhi az Khudā khwāh.',
+          urdu: 'روایت ہے کہ (حضرت مہدی علیہ السلام نے فرمایا) جو چاہتے ہو خدا سے مانگو۔ دنیا چاہتے ہو خدا سے ہی چاہو آخرت بھی چاہتے ہو تو خدا سے ہی چاہو۔',
+          english: 'It is narrated: “Whatever you need, desire it from Allah. Seek the world from Allah, if you desire it. If you desire the Hereafter (‘akhirat), desire that too from Allah.”',
+          grammar: 'Imperative stem خواہ (khwāh, “ask/desire!”) vs. 2nd-person singular خواهی (khwāhi, “you desire”). Conditionals use اگر … (if …) repeated for emphasis.',
+          words: [
+            { fa: 'نقل است', tr: 'naql ast', ur: 'روایت ہے', en: 'it is narrated', role: 'Framing Formula' },
+            { fa: 'ہرچه', tr: 'har-che', ur: 'جو کچھ', en: 'whatever', role: 'Relative Pronoun' },
+            { fa: 'خواهی', tr: 'khwāhi', ur: 'چاہو / مانگو', en: 'you desire', role: 'Verb (2sg pres.)' },
+            { fa: 'از', tr: 'az', ur: 'سے', en: 'from', role: 'Preposition' },
+            { fa: 'خدا', tr: 'Khudā', ur: 'خدا', en: 'God / Allah', role: 'Noun' },
+            { fa: 'خواه', tr: 'khwāh', ur: 'مانگو / چاہو', en: 'ask / desire!', role: 'Imperative' },
+            { fa: 'اگر', tr: 'agar', ur: 'اگر', en: 'if', role: 'Conjunction' },
+            { fa: 'دنیا', tr: 'dunyā', ur: 'دنیا', en: 'the world', role: 'Noun' },
+            { fa: 'عقبی', tr: '‘uqbā', ur: 'آخرت', en: 'the Hereafter', role: 'Noun' }
+          ]
+        },
+        {
+          id: 'naq-61',
+          source: 'Naqliyat Miyan Abdur Rasheed #61',
+          level: 'Beginner',
+          theme: 'Tawakkul',
+          farsi: 'نقل است ہر کہ سہ (3) روز پے در پے کسب کند طالب دنیا است.',
+          translit: 'Naql ast: har ke seh roz pay-dar-pay kasb kunad, tālib-e dunyā ast.',
+          urdu: 'روایت ہے کہ جو شخص تین دن پے در پے کسب کرے وہ طالب دنیا ہے۔',
+          english: 'It is narrated that a person who earns on three days continuously is a seeker of the world.',
+          grammar: 'Notice ہر کہ (har ke, “whoever”) + subjunctive verb کند (kunad, “does/earns”) and the copula است (ast, “is”) placed at the end of the clause.',
+          words: [
+            { fa: 'نقل است', tr: 'naql ast', ur: 'روایت ہے', en: 'it is narrated', role: 'Framing Formula' },
+            { fa: 'ہر کہ', tr: 'har ke', ur: 'جو شخص', en: 'whoever', role: 'Indefinite Pronoun' },
+            { fa: 'سہ روز', tr: 'seh roz', ur: 'تین دن', en: 'three days', role: 'Number + Noun' },
+            { fa: 'پے در پے', tr: 'pay-dar-pay', ur: 'لگاتار', en: 'continuously', role: 'Adverbial Phrase' },
+            { fa: 'کسب کند', tr: 'kasb kunad', ur: 'کمائی کرے', en: 'earns / acquires', role: 'Compound Verb' },
+            { fa: 'طالبِ دنیا', tr: 'tālib-e dunyā', ur: 'دنیا کا طالب', en: 'seeker of the world', role: 'Ezafe Construct' },
+            { fa: 'است', tr: 'ast', ur: 'ہے', en: 'is', role: 'Copula' }
+          ]
+        },
+        {
+          id: 'naq-71',
+          source: 'Naqliyat Miyan Abdur Rasheed #71',
+          level: 'Beginner',
+          theme: 'Tawakkul',
+          farsi: 'نیز نقل است از بعضی مهاجران که حضرت میراں علیہ السلام فرمودند کہ ہر کہ منتظرِ فتوح باشد متوکل نباشد.',
+          translit: 'Niz naql ast az ba‘zi Muhājirān ke Hazrat Mirān (AS) farmūdand ke har ke muntazir-e futūh bāshad mutawakkil nabāshad.',
+          urdu: 'نیز بعض مہاجرین کرام نے یہ روایت بیان فرمائی ہے کہ حضرت مہدی علیہ السلام نے فرمایا کہ جو شخص فتوح کا منتظر ہو وہ متوکل نہیں ہے۔',
+          english: 'Some of the respected migrant companions have quoted Imam Mahdi (AS) as saying: “The person who is waiting for futuh is not a mutawakkil (person trusting and depending on Allah).”',
+          grammar: 'Negative subjunctive prefix نـ (na-) turns باشد (bāshad, “is/be”) into نباشد (nabāshad, “is not”). منتظرِ فتوح uses the ezafe (-e) link.',
+          words: [
+            { fa: 'نیز', tr: 'niz', ur: 'بھی / نیز', en: 'also / further', role: 'Adverb' },
+            { fa: 'از بعضی', tr: 'az ba‘zi', ur: 'بعض سے', en: 'from some', role: 'Prep. Phrase' },
+            { fa: 'مهاجران', tr: 'Muhājirān', ur: 'مہاجروں', en: 'migrants', role: 'Plural Noun (-ān)' },
+            { fa: 'فرمودند', tr: 'farmūdand', ur: 'فرمایا', en: 'said (honorific)', role: 'Verb (3pl past)' },
+            { fa: 'منتظرِ فتوح', tr: 'muntazir-e futūh', ur: 'فتوح کا منتظر', en: 'waiting for openings/gifts', role: 'Ezafe Construct' },
+            { fa: 'باشد', tr: 'bāshad', ur: 'ہو', en: 'may be / is', role: 'Subjunctive' },
+            { fa: 'متوکل', tr: 'mutawakkil', ur: 'متوکل', en: 'one who trusts in Allah', role: 'Noun' },
+            { fa: 'نباشد', tr: 'nabāshad', ur: 'نہیں ہوتا', en: 'is not', role: 'Neg. Subjunctive' }
+          ]
+        },
+        {
+          id: 'naq-32',
+          source: 'Naqliyat Miyan Abdur Rasheed #32',
+          level: 'Beginner',
+          theme: 'Truth & Proof',
+          farsi: 'و نیز نقلست کہ حضرت میراں علیہ السلام فرمودند انکارِ مہدی انکارِ محمد رسول الله است و انکار محمد رسول الله انکار قرآن است و انکار قرآن انکارِ خدا است.',
+          translit: 'Wa niz naql-ast ke Hazrat Mirān (AS) farmūdand: inkār-e Mahdi inkār-e Muhammad Rasūlullāh ast wa inkār-e Muhammad Rasūlullāh inkār-e Qur’ān ast wa inkār-e Qur’ān inkār-e Khudā ast.',
+          urdu: 'نیز حضرت مہدی علیہ السلام نے فرمایا کہ انکارِ مہدی انکارِ محمد رسول اللہ ہے اور انکارِ محمد رسول اللہ انکارِ قرآن ہے اور انکارِ قرآن انکارِ خدا ہے۔',
+          english: 'Further, Imam Mahdi (AS) is narrated to have said: “The disavowal of Mahdi is the disavowal of Muhammad, Messenger of Allah. The disavowal of Prophet Muhammad is the disavowal of the Quran. And disavowal of Quran is the disavowal of Allah.”',
+          grammar: 'A textbook chain of ezafe constructs (Xِ Y = “the X of Y”). Persian نقلست is the contracted form of نقل است.',
+          words: [
+            { fa: 'و نیز', tr: 'wa niz', ur: 'اور نیز', en: 'and also', role: 'Conjunction' },
+            { fa: 'نقلست', tr: 'naql-ast', ur: 'نقل ہے', en: 'it is narrated', role: 'Contracted Formula' },
+            { fa: 'فرمودند', tr: 'farmūdand', ur: 'فرمایا', en: 'said (honorific)', role: 'Verb (3pl past)' },
+            { fa: 'انکارِ مہدی', tr: 'inkār-e Mahdi', ur: 'مہدی کا انکار', en: 'disavowal of Mahdi', role: 'Ezafe Construct' },
+            { fa: 'قرآن', tr: 'Qur’ān', ur: 'قرآن', en: 'Quran', role: 'Noun' },
+            { fa: 'خدا', tr: 'Khudā', ur: 'خدا', en: 'Allah / God', role: 'Noun' },
+            { fa: 'است', tr: 'ast', ur: 'ہے', en: 'is', role: 'Copula' }
+          ]
+        },
+        {
+          id: 'naq-2',
+          source: 'Naqliyat Miyan Abdur Rasheed #2',
+          level: 'Intermediate',
+          theme: 'Truth & Proof',
+          farsi: 'نیز فرمودند کہ ہر حدیثی که با ذاتِ این بنده موافق نیست آن صحیح نیست۔',
+          translit: 'Niz farmūdand ke har hadisi ke bā zāt-e in banda muwāfiq nist, ān sahih nist.',
+          urdu: 'نیز حضرت نے فرمایا کہ جو حدیث اس بندہ کے (قول و فعل کے) موافق نہیں صحیح نہیں ہے۔',
+          english: 'Further Imam Mahdi (AS) has said that the hadis which is not in consonance with the zath of this servant (of Allah) is not correct.',
+          grammar: 'Notice the indefinite suffix یـ (-i) in حدیثی (“a/any hadith”) before the relative pronoun که (“which”), and the negative copula نیست (nist, “is not”).',
+          words: [
+            { fa: 'ہر حدیثی', tr: 'har hadisi', ur: 'ہر وہ حدیث', en: 'every hadith (that)', role: 'Indefinite -i' },
+            { fa: 'که', tr: 'ke', ur: 'کہ / جو', en: 'which / that', role: 'Relative Pronoun' },
+            { fa: 'با', tr: 'bā', ur: 'کے ساتھ / سے', en: 'with', role: 'Preposition' },
+            { fa: 'ذاتِ این بنده', tr: 'zāt-e in banda', ur: 'اس بندہ کی ذات', en: 'essence of this servant', role: 'Ezafe + Demonstrative' },
+            { fa: 'موافق', tr: 'muwāfiq', ur: 'موافق', en: 'in consonance', role: 'Adjective' },
+            { fa: 'نیست', tr: 'nist', ur: 'نہیں ہے', en: 'is not', role: 'Neg. Copula' },
+            { fa: 'آن', tr: 'ān', ur: 'وہ', en: 'that', role: 'Demonstrative' },
+            { fa: 'صحیح', tr: 'sahih', ur: 'صحیح', en: 'correct / authentic', role: 'Adjective' }
+          ]
+        },
+        {
+          id: 'naq-97',
+          source: 'Naqliyat Miyan Abdur Rasheed #97',
+          level: 'Intermediate',
+          theme: 'Truth & Proof',
+          farsi: 'حضرت میراں علیہ السلام فرمودند که ہیچ آیتِ قرآن منسوخ نیست و در قرآن تکرار و جملہ معترضہ و حرف زایده نیست',
+          translit: 'Hazrat Mirān (AS) farmūdand ke hich āyat-e Qur’ān mansūkh nist wa dar Qur’ān takrār wa jumla-ye mu‘tariza wa harf-e zāyida nist.',
+          urdu: 'حضرت میراں علیہ السلام نے فرمایا کہ قرآن شریف کی کوئی آیت منسوخ نہیں ہے اور قرآن شریف میں تکرار و جملہ معترضہ و حرف زاید بھی نہیں ہے۔',
+          english: 'Imam Mahdi (AS) has said: “No Quranic verse is abrogated. Further, there is no repetition, parenthetical sentence, or redundant words in Quran.”',
+          grammar: 'هیچ … نیست (hich … nist) forms an emphatic negative (“no … at all / none is …”), while در (dar) corresponds to Urdu میں (“in”).',
+          words: [
+            { fa: 'ہیچ', tr: 'hich', ur: 'کوئی نہیں', en: 'none / no', role: 'Neg. Determiner' },
+            { fa: 'آیتِ قرآن', tr: 'āyat-e Qur’ān', ur: 'قرآن کی آیت', en: 'verse of the Quran', role: 'Ezafe Construct' },
+            { fa: 'منسوخ', tr: 'mansūkh', ur: 'منسوخ', en: 'abrogated', role: 'Participle/Adj.' },
+            { fa: 'در', tr: 'dar', ur: 'میں', en: 'in', role: 'Preposition' },
+            { fa: 'تکرار', tr: 'takrār', ur: 'تکرار', en: 'repetition', role: 'Noun' },
+            { fa: 'جملہ معترضہ', tr: 'jumla-ye mu‘tariza', ur: 'جملہ معترضہ', en: 'parenthetical sentence', role: 'Noun Phrase' },
+            { fa: 'حرف زایده', tr: 'harf-e zāyida', ur: 'حرف زاید', en: 'redundant letter/word', role: 'Noun Phrase' },
+            { fa: 'نیست', tr: 'nist', ur: 'نہیں ہے', en: 'is not / there is not', role: 'Neg. Copula' }
+          ]
+        },
+        {
+          id: 'naq-134',
+          source: 'Naqliyat Miyan Abdur Rasheed #134',
+          level: 'Intermediate',
+          theme: 'Adab & Unity',
+          farsi: 'باز فرمودند که روز قیامت خدائے تعالی از نسب نخواہد پرسید که این پسر کیست از عمل با اخلاص خواہد پرسید',
+          translit: 'Bāz farmūdand ke roz-e qiyāmat Khudā-ye ta‘ālā az nasab nakhwāhad pursid ke in pisar kist; az ‘amal-e bā ikhlās khwāhad pursid.',
+          urdu: 'پھر فرمایا کہ قیامت کے دن اللہ تعالی نسب کے بارے میں نہیں پوچھے گا کہ یہ کس کا لڑکا ہے بلکہ پرخلوص عمل کے بارے میں سوال فرمائے گا۔',
+          english: 'Further the Imam (AS) said: “On the Day of Resurrection, Allah will not ask you about your pedigree as to whose son you are. But He will ask you about your sincere deeds.”',
+          grammar: 'Future tense in classical Persian: خواهد + short infinitive (خواهد پرسید = “will ask”), negated as نخواهد پرسید (“will not ask”). کیست = که + است (“who is”).',
+          words: [
+            { fa: 'باز', tr: 'bāz', ur: 'پھر', en: 'again / then', role: 'Adverb' },
+            { fa: 'روز قیامت', tr: 'roz-e qiyāmat', ur: 'قیامت کا دن', en: 'Day of Resurrection', role: 'Ezafe Construct' },
+            { fa: 'از نسب', tr: 'az nasab', ur: 'نسب کے بارے میں', en: 'about lineage', role: 'Prep. Phrase' },
+            { fa: 'نخواہد پرسید', tr: 'nakhwāhad pursid', ur: 'نہیں پوچھے گا', en: 'will not ask', role: 'Neg. Future' },
+            { fa: 'این پسر', tr: 'in pisar', ur: 'یہ لڑکا', en: 'this son', role: 'Dem. + Noun' },
+            { fa: 'کیست', tr: 'kist', ur: 'کون ہے', en: 'who is', role: 'Contracted Interrog.' },
+            { fa: 'عمل با اخلاص', tr: '‘amal bā ikhlās', ur: 'پُر خلوص عمل', en: 'sincere deed', role: 'Noun + Prep. Phrase' },
+            { fa: 'خواہد پرسید', tr: 'khwāhad pursid', ur: 'پوچھے گا', en: 'will ask', role: 'Future Tense' }
+          ]
+        },
+        {
+          id: 'naq-195',
+          source: 'Naqliyat Miyan Abdur Rasheed #195',
+          level: 'Intermediate',
+          theme: 'Zikr & Ishq',
+          farsi: 'اگر کسی را پرسید که فراغ ہست؟ گفتے کہ آرے ہست۔ فرمودے بندہ فراغ ظاہری نمی پرسد خاطر با خدا هست؟',
+          translit: 'Agar kasi-rā pursid ke farāgh hast? gufti ke āre hast. farmūdi: banda farāgh-e zāhiri nami-pursad, khātir bā Khudā hast?',
+          urdu: 'اگر کسی سے پوچھتے کہ فراغ ہے؟ تو وہ کہتا جی ہاں ہے ۔ فرماتے کہ بندہ ظاہری فراغ کی نسبت نہیں پوچھ رہا ہے ۔ کیا دل خدا سے لگا ہے؟',
+          english: 'If the Imam (AS) were to ask anybody whether he was carefree and the latter responded with a “Yes,” he would say: “This servant (of Allah) is not asking about the manifest freedom from care. Is your heart (and mind) in the love of Allah?”',
+          grammar: 'The past habitual/iterative suffix یـ (-i) on گفتے (gufti, “would say”) and فرمودے (farmūdi, “would remark”) gives narrative warmth. نمی پرسد is present continuous negative.',
+          words: [
+            { fa: 'کسی را', tr: 'kasi-rā', ur: 'کسی سے/کو', en: 'someone (obj.)', role: 'Object Marker را' },
+            { fa: 'پرسید', tr: 'pursid', ur: 'پوچھا', en: 'asked', role: 'Verb (3sg past)' },
+            { fa: 'فراغ', tr: 'farāgh', ur: 'فراغ / بے فکری', en: 'freedom from care', role: 'Noun' },
+            { fa: 'آرے', tr: 'āre', ur: 'جی ہاں', en: 'yes', role: 'Affirmative' },
+            { fa: 'فرمودے', tr: 'farmūdi', ur: 'فرماتے تھے', en: 'would say', role: 'Past Habitual' },
+            { fa: 'ظاہری', tr: 'zāhiri', ur: 'ظاہری', en: 'outward / manifest', role: 'Adjective' },
+            { fa: 'نمی پرسد', tr: 'nami-pursad', ur: 'نہیں پوچھتا', en: 'is not asking', role: 'Neg. Present' },
+            { fa: 'خاطر با خدا', tr: 'khātir bā Khudā', ur: 'دل خدا کے ساتھ', en: 'heart with Allah', role: 'Prep. Phrase' }
+          ]
+        },
+        {
+          id: 'naq-192',
+          source: 'Naqliyat Miyan Abdur Rasheed #192',
+          level: 'Intermediate',
+          theme: 'Zikr & Ishq',
+          farsi: 'اے برادران ! خدا را بحکایت نخواهند یافت ذکر کنید کہ جز ذکر بخدا رسیدن راه نیست',
+          translit: 'Ey barādarān! Khudā-rā ba-hikāyat nakhwāhand yāft; zikr kunid ke juz zikr ba-Khudā rasidan rāh nist.',
+          urdu: 'فرمایا اے بھائیو! قصوں سے خدائے تعالیٰ کو نہ پاؤ گے۔ ذکر کرو کیونکہ ذکر اللہ کے بغیر اللہ کو پہنچنے کا راستہ نہیں ہے۔',
+          english: '“Brothers, you will not reach Allah by stories. Establish zikr (remembrance) of Allah Most High, because there is no way to reach Allah except zikr.”',
+          grammar: 'Vocative اے برادران! (“O brothers!”); object marker را in خدا را; negative future نخواهند یافت (“will not find”); and جز (juz, “except”).',
+          words: [
+            { fa: 'اے برادران', tr: 'ey barādarān', ur: 'اے بھائیو', en: 'O brothers!', role: 'Vocative Plural' },
+            { fa: 'خدا را', tr: 'Khudā-rā', ur: 'خدا کو', en: 'Allah (direct obj.)', role: 'Object Marker را' },
+            { fa: 'بحکایت', tr: 'ba-hikāyat', ur: 'قصوں سے', en: 'by stories', role: 'Prep. به + Noun' },
+            { fa: 'نخواهند یافت', tr: 'nakhwāhand yāft', ur: 'نہ پاؤ گے', en: 'will not find', role: 'Neg. Future' },
+            { fa: 'ذکر کنید', tr: 'zikr kunid', ur: 'ذکر کرو', en: 'do zikr!', role: 'Imperative (2pl)' },
+            { fa: 'جز', tr: 'juz', ur: 'سوائے', en: 'except', role: 'Preposition' },
+            { fa: 'رسیدن', tr: 'rasidan', ur: 'پہنچنا', en: 'to reach / arriving', role: 'Infinitive' },
+            { fa: 'راه نیست', tr: 'rāh nist', ur: 'راستہ نہیں ہے', en: 'there is no path', role: 'Neg. Clause' }
+          ]
+        },
+        {
+          id: 'naq-189',
+          source: 'Naqliyat Miyan Abdur Rasheed #189',
+          level: 'Advanced',
+          theme: 'Zikr & Ishq',
+          farsi: 'نیز فرمودند که بر طالب چه چیز فرض است که بدان بخدا برسد؟ باز فرمودند که آن عشق است ـ عشق چگونه حاصل شود ، فرمودند که بتوجۂ دل ۔ دائم بسوۓ حق تعالی دارد۔',
+          translit: 'Niz farmūdand ke bar tālib che chiz farz ast ke bad-ān ba-Khudā rasad? Bāz farmūdand ke ān ‘ishq ast. ‘Ishq chigūna hāsil shawad? Farmūdand ke ba-tawajjuh-e dil, dā’im ba-sū-ye Haqq ta‘ālā dārad.',
+          urdu: 'نیز سوال فرمایا کہ طالب پر کونسی چیز فرض ہے کہ اس کی وجہ سے خدا کو پہنچ سکے؟ خود آپ نے ہی جواب فرمایا کہ وہ عشق ہے۔ عشق کیونکر حاصل ہوسکتا ہے؟ فرمایا کہ دل کی توجہ ہمیشہ خدائے تعالی کی طرف قائم رکھنے سے حاصل ہوتا ہے۔',
+          english: 'Then the Imam (AS) asked: “What is obligatory on the seeker that will reach him to Allah?” He himself answered: “It is ‘ishq (Love).” The Imam (AS) asked: “How can ‘ishq be achieved?” “By keeping the thought of Allah in the heart or mind (with full concentration),” the Imam (AS) said.',
+          grammar: 'Key interrogatives from persian-to-urdu.md: چه (che, “what”) and چگونه (chigūna, “how”). بدان = به + آن (“by that / through it”).',
+          words: [
+            { fa: 'بر طالب', tr: 'bar tālib', ur: 'طالب پر', en: 'upon the seeker', role: 'Preposition بر' },
+            { fa: 'چه چیز', tr: 'che chiz', ur: 'کونسی چیز', en: 'what thing', role: 'Interrogative' },
+            { fa: 'بدان', tr: 'bad-ān', ur: 'اس سے', en: 'by that', role: 'به + آن' },
+            { fa: 'برسد', tr: 'barasad', ur: 'پہنچ سکے', en: 'may reach', role: 'Subjunctive' },
+            { fa: 'عشق', tr: '‘ishq', ur: 'عشق', en: 'divine love', role: 'Noun' },
+            { fa: 'چگونه', tr: 'chigūna', ur: 'کیسے / کیونکر', en: 'how', role: 'Interrogative' },
+            { fa: 'حاصل شود', tr: 'hāsil shawad', ur: 'حاصل ہو', en: 'is achieved', role: 'Compound Verb' },
+            { fa: 'بتوجۂ دل', tr: 'ba-tawajjuh-e dil', ur: 'دل کی توجہ سے', en: 'by attention of the heart', role: 'Prep. + Ezafe' },
+            { fa: 'بسوۓ', tr: 'ba-sū-ye', ur: 'کی طرف', en: 'toward', role: 'Compound Prep.' }
+          ]
+        },
+        {
+          id: 'naq-226',
+          source: 'Naqliyat Miyan Abdur Rasheed #226',
+          level: 'Beginner',
+          theme: 'Wisdom',
+          farsi: 'نیز فرمودند آنچه در بیان آید همه شریعت است ، و حقیقت در بیان نیاید.',
+          translit: 'Niz farmūdand: ān-che dar bayān āyad hama shari‘at ast, wa haqiqat dar bayān nayāyad.',
+          urdu: 'نیز حضرت مہدی علیہ السلام نے فرمایا کہ جو کچھ بیان کیا جاسکتا ہے وہ سب شریعت ہے۔ اور حقیقت بیان میں نہیں آسکتی۔',
+          english: 'Imam Mahdi (AS) has also said: “Whatever can be explained is Shariat (Islamic Code of Law); Haqiqat (Divine Reality) cannot be explained.”',
+          grammar: 'Elegant symmetry between آنچه (ān-che, “that which”) + آید (āyad, “comes”) and its negated twin نیاید (nayāyad, “does not come”).',
+          words: [
+            { fa: 'آنچه', tr: 'ān-che', ur: 'جو کچھ', en: 'that which / whatever', role: 'Relative Pronoun' },
+            { fa: 'در بیان', tr: 'dar bayān', ur: 'بیان میں', en: 'in explanation', role: 'Prep. Phrase' },
+            { fa: 'آید', tr: 'āyad', ur: 'آئے / آسکے', en: 'comes', role: 'Subjunctive/Pres.' },
+            { fa: 'همه', tr: 'hama', ur: 'سب', en: 'all', role: 'Quantifier' },
+            { fa: 'شریعت', tr: 'shari‘at', ur: 'شریعت', en: 'Shariat / sacred law', role: 'Noun' },
+            { fa: 'حقیقت', tr: 'haqiqat', ur: 'حقیقت', en: 'Divine Reality', role: 'Noun' },
+            { fa: 'نیاید', tr: 'nayāyad', ur: 'نہیں آسکتی', en: 'cannot come', role: 'Neg. Verb' }
+          ]
+        },
+        {
+          id: 'naq-240',
+          source: 'Naqliyat Miyan Abdur Rasheed #240',
+          level: 'Advanced',
+          theme: 'Adab & Unity',
+          farsi: 'باز فرمودند دین خدائے را بدو چیز نصرت و قوت است یک اتفاق برادران دینی دوم ایثار الموجود و ہزیمت و ضعف شدن دین خدا را نیز دو چیز است یکے اختلاف دوم بخل۔',
+          translit: 'Bāz farmūdand: din-e Khudā-rā ba-do chiz nusrat wa quwwat ast: yak ittifāq-e barādarān-e dini, duwwum isār-ul-mawjūd. Wa hazimat wa za‘f shudan-e din-e Khudā-rā niz do chiz ast: yaki ikhtilāf, duwwum bukhl.',
+          urdu: 'ایک دفعہ آپ نے فرمایا خدائے تعالیٰ کے دین کو دو امور سے نصرت و قوت ہوگی۔ ایک اتفاق برادران دینی دوسرا ایثار الموجود اور دین خدا کو ہزیمت و ضعف پہنچنے کے بھی دو سبب ہو سکتے ہیں۔ ایک اختلاف دوسرا بخل۔',
+          english: 'Once the Imam (AS) said: “Two factors will help strengthen the religion of Allah: unity among the brothers and sacrifice of what is available (isar-al-maujood). Two factors will defeat or weaken Allah’s religion: disunity and miserliness.”',
+          grammar: 'Here را marks possession/benefactive (“for the religion of God, there is…”), parallel to Urdu کو. Notice ordinal pairs: یک / یکے (one) and دوم (second).',
+          words: [
+            { fa: 'دینِ خدائے را', tr: 'din-e Khudā-rā', ur: 'خدا کے دین کو', en: 'for Allah’s religion', role: 'Benefactive را' },
+            { fa: 'بدو چیز', tr: 'ba-do chiz', ur: 'دو چیزوں سے', en: 'by two things', role: 'Prep. + Number' },
+            { fa: 'نصرت و قوت', tr: 'nusrat wa quwwat', ur: 'نصرت و قوت', en: 'victory and strength', role: 'Noun Pair' },
+            { fa: 'اتفاق برادران', tr: 'ittifāq-e barādarān', ur: 'بھائیوں کا اتفاق', en: 'unity of brothers', role: 'Ezafe Construct' },
+            { fa: 'دوم', tr: 'duwwum', ur: 'دوسرا', en: 'second', role: 'Ordinal' },
+            { fa: 'ایثار الموجود', tr: 'isār-ul-mawjūd', ur: 'موجود چیز کا ایثار', en: 'sacrificing what is available', role: 'Arabic Term' },
+            { fa: 'اختلاف', tr: 'ikhtilāf', ur: 'اختلاف', en: 'disunity / discord', role: 'Noun' },
+            { fa: 'بخل', tr: 'bukhl', ur: 'بخل', en: 'miserliness', role: 'Noun' }
+          ]
+        },
+        {
+          id: 'hashia-patan',
+          source: 'Hashia Insaf Nama (persian-to-urdu.md)',
+          level: 'Beginner',
+          theme: 'Adab & Unity',
+          farsi: 'نقل است که حضرت مہدی علیہ السلام نزدیک موضع پٹن آمدند، فرمود که از اینجا بوی ایمان می‌آید.',
+          translit: 'Naql ast ke Hazrat Mahdi (AS) nazdik-e mawza‘-e Patan āmadand, farmūd ke az injā bū-ye imān mi-āyad.',
+          urdu: 'نقل ہے حضرت مہدی علیہ السلام موضع پٹن کے قریب آۓ تو فرمایا کہ یہاں سے ایمان کی بو آتی ہے۔',
+          english: 'It is narrated that Hazrat Mahdi (AS) arrived near the town of Patan and said: “From here comes the fragrance of faith.”',
+          grammar: 'Worked example from persian-to-urdu.md: نزدیک (nazdik, “near”), از اینجا (az injā, “from here”), and continuous present می‌آید (mi-āyad, “is coming / comes”).',
+          words: [
+            { fa: 'نقل است که', tr: 'naql ast ke', ur: 'نقل ہے کہ', en: 'it is narrated that', role: 'Framing Formula' },
+            { fa: 'نزدیک', tr: 'nazdik', ur: 'قریب / نزدیک', en: 'near', role: 'Preposition' },
+            { fa: 'موضع پٹن', tr: 'mawza‘-e Patan', ur: 'موضع پٹن', en: 'town of Patan', role: 'Ezafe + Place' },
+            { fa: 'آمدند', tr: 'āmadand', ur: 'آئے', en: 'came (honorific)', role: 'Verb (3pl past)' },
+            { fa: 'از اینجا', tr: 'az injā', ur: 'یہاں سے', en: 'from here', role: 'Prep. + Adverb' },
+            { fa: 'بوی ایمان', tr: 'bū-ye imān', ur: 'ایمان کی بو', en: 'fragrance of faith', role: 'Ezafe Construct' },
+            { fa: 'می‌آید', tr: 'mi-āyad', ur: 'آتی ہے', en: 'comes / is coming', role: 'Present Continuous' }
+          ]
+        }
+      ];
+
+      const POETRY = [
+        {
+          id: 'rumi-ney',
+          poet: 'Rumi',
+          fullName: 'Jalaluddin Rumi (Moulavi, d. 672 AH)',
+          work: 'Masnavi-ye Ma‘navi — Daftar 1, Opening (sh1)',
+          farsi: 'بشنو این نی چون شکایت می‌کند\nاز جدایی‌ها حکایت می‌کند',
+          translit: 'Bishnaw in ney chūn shikāyat mi-kunad\nAz judāyi-hā hikāyat mi-kunad',
+          urdu: 'اس بانسری کو سنو کہ یہ کیسی شکایت کرتی ہے، اور جدائیوں کی داستان بیان کرتی ہے۔',
+          english: 'Listen to this reed flute as it complains,\nTelling a tale of separations.',
+          vocab: [
+            { fa: 'بشنو', meaning: 'listen! (imperative)' },
+            { fa: 'نی', meaning: 'reed flute' },
+            { fa: 'چون', meaning: 'how / as' },
+            { fa: 'جدایی‌ها', meaning: 'separations (plural -hā)' },
+            { fa: 'حکایت می‌کند', meaning: 'tells a story' }
+          ],
+          note: 'Notice حکایت (hikāyat, “story”) — the same word Mahdi (AS) uses in Naqliyat #192: «خدا را بحکایت نخواهند یافت» (“You will not find God through stories”).'
+        },
+        {
+          id: 'rumi-tir',
+          poet: 'Rumi',
+          fullName: 'Jalaluddin Rumi (Moulavi, d. 672 AH)',
+          work: 'Masnavi — Daftar 1 (sh29, from Masnavi_Ayat_Passages.md)',
+          farsi: 'تو ز قرآن بازخوان تفسیر بیت\nگفت ایزد ما رمیت اذ رمیت\nگر بپرانیم تیر آن نه ز ماست',
+          translit: 'To ze Qur’ān bāz-khwān tafsir-e bayt\nGuft Izad mā ramayta iz ramayta\nGar bi-parānim tir ān na ze māst',
+          urdu: 'تم اس شعر کی تفسیر قرآن سے پڑھو، خدا نے فرمایا: تم نے نہیں پھینکا جب تم نے پھینکا۔ اگر ہم تیر چلائیں تو وہ ہم سے نہیں ہے۔',
+          english: 'Read the commentary of this verse from the Quran:\nGod said, “You did not throw when you threw.”\nIf we shoot an arrow, that is not from us.',
+          vocab: [
+            { fa: 'ز (از)', meaning: 'from (poetic short form)' },
+            { fa: 'بازخوان', meaning: 'read back / recite' },
+            { fa: 'ایزد', meaning: 'God (classical Persian)' },
+            { fa: 'گر', meaning: 'if (short for اگر)' },
+            { fa: 'تیر', meaning: 'arrow' }
+          ],
+          note: 'Classical poets shorten از → ز and اگر → گر to fit meter. This mirrors the Mahdavia concept of attributing all action and proof to God (Naqliyat #26).'
+        },
+        {
+          id: 'rumi-nist',
+          poet: 'Rumi',
+          fullName: 'Jalaluddin Rumi (Moulavi, d. 672 AH)',
+          work: 'Masnavi — Daftar 6 (sh18, from Masnavi_Ayat_Passages.md)',
+          farsi: 'جهد کن تا ز نیست هست شوی\nوز شراب خدای مست شوی',
+          translit: 'Jahd kun tā ze nist hast shawi\nWaz sharāb-e Khudāy mast shawi',
+          urdu: 'کوشش کرو تاکہ نیستی سے ہستی میں آجاؤ، اور خدا کے شرابِ محبت سے مست ہو جاؤ۔',
+          english: 'Strive so that from non-existence you become existent,\nAnd from the wine of God become intoxicated.',
+          vocab: [
+            { fa: 'جهد کن', meaning: 'strive! (compound imperative)' },
+            { fa: 'تا', meaning: 'so that' },
+            { fa: 'نیست', meaning: 'non-being / nothingness' },
+            { fa: 'هست', meaning: 'being / existence' },
+            { fa: 'شوی', meaning: 'you become (subjunctive)' }
+          ],
+          note: 'Compare Rumi’s جهد کن تا (“strive so that”) with Naqliyat #166: «کوشش ذکر بکنید تا حالی پدید آید» (“strive in zikr so that a spiritual state appears”).'
+        },
+        {
+          id: 'saadi-bani-adam',
+          poet: 'Saadi',
+          fullName: 'Saadi Shirazi (d. 694 AH)',
+          work: 'Gulistan — Ch. 1, Story 10',
+          farsi: 'بنی آدم اعضای یکدیگرند\nکه در آفرینش ز یک گوهرند\nچو عضوی به درد آورد روزگار\nدگر عضوها را نماند قرار\nتو کز محنت دیگران بی‌غمی\nنشاید که نامت نهند آدمی',
+          translit: 'Bani Ādam a‘zā-ye yekdigar-and\nKe dar āfarinesh ze yek gowhar-and\nChu ‘uzwi ba-dard āwarad ruzgār\nDigar ‘uzw-hā-rā namānad qarār\nTo kaz mihnat-e digarān bi-ghami\nNashāyad ke nāmat nahand ādami',
+          urdu: 'آدم کی اولاد ایک دوسرے کے اعضاء ہیں، کیونکہ پیدائش میں ایک ہی جوہر سے ہیں۔ جب زمانہ ایک عضو کو درد میں مبتلا کر دے، تو دوسرے اعضاء کو قرار نہیں رہتا۔ تم جو دوسروں کی تکلیف سے بے غم ہو، مناسب نہیں کہ تمہارا نام آدمی رکھا جائے۔',
+          english: 'Human beings are limbs of one body,\nSince in creation they share one essence.\nWhen time brings pain to one limb,\nThe other limbs cannot stay at rest.\nYou who are unmoved by others’ suffering,\nIt is not fitting that they call you human.',
+          vocab: [
+            { fa: 'یکدیگرند', meaning: 'are of one another' },
+            { fa: 'آفرینش', meaning: 'creation' },
+            { fa: 'گوهر', meaning: 'essence / jewel' },
+            { fa: 'چو', meaning: 'when (poetic چون)' },
+            { fa: 'بی‌غمی', meaning: 'unmoved / free of grief' },
+            { fa: 'نشاید', meaning: 'it is not fitting' }
+          ],
+          note: 'Notice کز (kaz = که + از, “who from”) and نماند (namānad, “does not remain”). Saadi’s theme of brotherhood echoes Naqliyat #240 (اتفاق برادران دینی).'
+        },
+        {
+          id: 'attar-wadis',
+          poet: 'Attar',
+          fullName: 'Fariduddin Attar (d. 618 AH)',
+          work: 'Mantiq-ut-Tayr — The Seven Valleys',
+          farsi: 'گفت ما را هفت وادی در ره است\nچون گذشتی هفت وادی، درگه است\nهست وادی طلب آغاز کار\nوادی عشق است از آن پس، بی کنار',
+          translit: 'Guft mā-rā haft wādi dar rah ast\nChūn guzashti haft wādi, dargah ast\nHast wādi-ye talab āghāz-e kār\nWādi-ye ‘ishq ast az ān pas, bi-kinār',
+          urdu: 'اس نے کہا: ہمارے راستے میں سات وادیاں ہیں، جب تم سات وادیوں سے گزر جاؤ تو درگاہ ہے۔ وادیِ طلب کام کا آغاز ہے، اور اس کے بعد بے کنار وادیِ عشق ہے۔',
+          english: 'He said: “We have seven valleys on the path;\nWhen you pass the seven valleys, there is the Court.\nThe Valley of Quest is the start of the work;\nAfter that is the boundless Valley of Love.”',
+          vocab: [
+            { fa: 'ما را', meaning: 'for us / we have' },
+            { fa: 'هفت وادی', meaning: 'seven valleys' },
+            { fa: 'گذشتی', meaning: 'you passed (2sg past)' },
+            { fa: 'درگه', meaning: 'royal court / threshold' },
+            { fa: 'آغاز کار', meaning: 'beginning of the task' },
+            { fa: 'بی کنار', meaning: 'boundless / shoreless' }
+          ],
+          note: 'Attar’s sequence طلب (quest) → عشق (love) directly parallels the Mahdavia dialogue in Naqliyat #189 («بر طالب چه چیز فرض است؟ … آن عشق است»).'
+        },
+        {
+          id: 'attar-simorgh',
+          poet: 'Attar',
+          fullName: 'Fariduddin Attar (d. 618 AH)',
+          work: 'Mantiq-ut-Tayr — Simorgh Finale',
+          farsi: 'خویش را دیدند سیمرغِ تمام\nبود خود سیمرغ، سی مرغِ مدام\nمحو او گشتند آخر بر دوام\nسایه در خورشید گم شد والسّلام',
+          translit: 'Khwish-rā didand Simorgh-e tamām\nBūd khwud Simorgh, si murgh-e mudām\nMahw-e ū gashtand ākhir bar dawām\nSāya dar khurshid gum shud wassalām',
+          urdu: 'انہوں نے اپنے آپ کو مکمل سیمرغ پایا؛ دراصل وہ تیس پرندے ہمیشہ سے خود سیمرغ تھے۔ آخر کار وہ ہمیشہ کے لیے اس میں محو ہو گئے؛ سایہ سورج میں گم ہو گیا، والسلام۔',
+          english: 'They saw themselves as the complete Simorgh;\nThe Simorgh itself was always those thirty birds.\nIn the end they were effaced in Him forever;\nThe shadow vanished in the sun — and peace.',
+          vocab: [
+            { fa: 'خویش را', meaning: 'themselves (reflexive obj.)' },
+            { fa: 'دیدند', meaning: 'they saw (3pl past)' },
+            { fa: 'مدام', meaning: 'always / perpetual' },
+            { fa: 'محو', meaning: 'effaced / absorbed' },
+            { fa: 'گشتند', meaning: 'they became' },
+            { fa: 'سایه / خورشید', meaning: 'shadow / sun' }
+          ],
+          note: 'A famous Persian pun: سیمرغ (Simorgh, mythical bird) = سی مرغ (si murgh, “thirty birds”). گشتند (gashtand) is a literary synonym for شدند (“became”).'
+        }
+      ];
+
+      const GRAMMAR = {
+        formulas: [
+          { fa: 'نقل است که …', tr: 'naql ast ke …', ur: 'نقل ہے کہ / روایت ہے کہ …', note: 'Opens 742 of ~800 entries in Hashia Insaf Nama; Naqliyat Urdu uses روایت ہے کہ.' },
+          { fa: 'نقلست / منقول است / روایت است', tr: 'naql-ast / manqūl ast', ur: 'روایت ہے / نقل ہے', note: 'Contracted and Arabic-participle variants of the same narrator opener.' },
+          { fa: 'نیز فرمود / و نیز فرمود', tr: 'niz farmūd / wa niz farmūd', ur: 'نیز فرمایا / اور نیز فرمایا', note: 'Introduces a continuation or follow-up saying from the same source.' },
+          { fa: 'از X منقول است که', tr: 'az X manqūl ast ke', ur: 'X سے منقول ہے کہ', note: 'Explicitly attributes a narration to a named companion or group.' },
+          { fa: 'واضح باد که', tr: 'wāzih bād ke', ur: 'واضح ہو کہ', note: 'Optative formula using باد (bād, “may it be”) to begin a commentary note.' },
+          { fa: 'ای برادران!', tr: 'ey barādarān!', ur: 'بھائیو! / اے بھائیو!', note: 'Direct vocative plural (-ān) commonly used in discourses.' }
+        ],
+        function: [
+          { fa: 'که', tr: 'ke', ur: 'کہ / جو', note: 'Subordinator / relative pronoun' },
+          { fa: 'است', tr: 'ast', ur: 'ہے', note: '3sg present copula (“is”)' },
+          { fa: 'و', tr: 'wa / o', ur: 'اور', note: 'Conjunction “and”' },
+          { fa: 'را', tr: 'rā', ur: 'کو (یا حذف)', note: 'Direct object or benefactive marker' },
+          { fa: 'در', tr: 'dar', ur: 'میں', note: 'Preposition “in”' },
+          { fa: 'از', tr: 'az', ur: 'سے', note: 'Preposition “from / about”' },
+          { fa: 'به', tr: 'ba / be', ur: 'سے / کو / میں', note: 'Preposition “to / by / with”' },
+          { fa: 'بر', tr: 'bar', ur: 'پر', note: 'Preposition “upon / on”' },
+          { fa: 'با', tr: 'bā', ur: 'سے / کے ساتھ', note: 'Preposition “with”' },
+          { fa: 'برای', tr: 'barā-ye', ur: 'کے لئے / کے واسطے', note: 'Preposition “for”' },
+          { fa: 'تا', tr: 'tā', ur: 'تک / تاکہ', note: '“until / so that”' },
+          { fa: 'چون', tr: 'chūn', ur: 'جب / چونکہ', note: '“when / since”' },
+          { fa: 'زیرا', tr: 'zirā', ur: 'کیونکہ', note: '“because”' },
+          { fa: 'بلکه', tr: 'balke', ur: 'بلکہ', note: '“rather / but instead”' },
+          { fa: 'اگر', tr: 'agar', ur: 'اگر', note: '“if”' },
+          { fa: 'پس', tr: 'pas', ur: 'پس', note: '“therefore / then”' },
+          { fa: 'این / آن', tr: 'in / ān', ur: 'یہ / وہ', note: 'Demonstratives “this / that”' },
+          { fa: 'ما / شما', tr: 'mā / shumā', ur: 'ہم / تم / آپ', note: 'Pronouns “we / you (pl.)”' },
+          { fa: 'خود', tr: 'khwud', ur: 'اپنا / اپنے', note: 'Reflexive “self / own”' },
+          { fa: 'چه / چرا / کجا / چگونه', tr: 'che / cherā / kujā / chigūna', ur: 'کیا / کیوں / کہاں / کیسے', note: 'Core interrogatives' },
+          { fa: 'همه / همان', tr: 'hama / hamān', ur: 'سب / وہی', note: '“all / that very”' },
+          { fa: 'بسیار / هرگز', tr: 'bisyār / hargiz', ur: 'بہت / ہرگز', note: '“very, many / never”' },
+          { fa: 'اکنون / امروز', tr: 'aknūn / imroz', ur: 'اب / آج', note: '“now / today”' },
+          { fa: 'آنجا / اینجا', tr: 'ānjā / injā', ur: 'وہاں / یہاں', note: '“there / here”' }
+        ],
+        verbs: [
+          { fa: 'فرمود / فرمودند', tr: 'farmūd / farmūdand', ur: 'فرمایا', note: 'Honorific past (“said/commanded”)' },
+          { fa: 'گفت', tr: 'guft', ur: 'کہا', note: 'Past tense (“said”)' },
+          { fa: 'پرسید', tr: 'pursid', ur: 'پوچھا', note: 'Past tense (“asked”)' },
+          { fa: 'عرض کردند', tr: '‘arz kardand', ur: 'عرض کیا', note: 'Respectful compound verb' },
+          { fa: 'دید', tr: 'did', ur: 'دیکھا', note: 'Past tense (“saw”)' },
+          { fa: 'آمد / کرد / شد', tr: 'āmad / kard / shud', ur: 'آیا / کیا / ہوا', note: 'Three essential past verbs' },
+          { fa: 'می‌کنند / می‌فرماید', tr: 'mi-kunand / mi-farmāyad', ur: 'کرتے ہیں / فرماتا ہے', note: 'Present continuous prefix میـ' },
+          { fa: 'می‌کرد / فرمودے', tr: 'mi-kard / farmūdi', ur: 'کرتے تھے / فرماتے تھے', note: 'Past habitual (میـ or suffix ـے)' },
+          { fa: 'بروید / ببینید', tr: 'bi-rawid / bi-binid', ur: 'جاؤ / دیکھو', note: 'Plural imperatives with بـ prefix' },
+          { fa: 'خواهد شد / نخواهید یافت', tr: 'khwāhad shud / nakhwāhid yāft', ur: 'ہوگا / نہ پاؤ گے', note: 'Classical future (خواستن + short inf.)' }
+        ],
+        lexical: [
+          { fa: 'آب / آتش', tr: 'āb / ātash', ur: 'پانی / آگ', note: 'Water / fire' },
+          { fa: 'نان / غذا', tr: 'nān / ghizā', ur: 'روٹی / کھانا', note: 'Bread / food' },
+          { fa: 'خانه / شهر', tr: 'khāna / shahr', ur: 'گھر / شہر', note: 'House / city' },
+          { fa: 'شب / ماه', tr: 'shab / māh', ur: 'رات / مہینہ (یا چاند)', note: 'Night / month or moon' },
+          { fa: 'کار / سخن', tr: 'kār / sukhan', ur: 'کام / بات', note: 'Work / speech' },
+          { fa: 'مردم / زن', tr: 'mardum / zan', ur: 'لوگ / عورت', note: 'People / woman' },
+          { fa: 'دست / چشم', tr: 'dast / chashm', ur: 'ہاتھ / آنکھ', note: 'Hand / eye' },
+          { fa: 'راه / جامه', tr: 'rāh / jāma', ur: 'راہ / کپڑے', note: 'Path / clothes' },
+          { fa: 'برادر / فقیران', tr: 'barādar / faqirān', ur: 'بھائی / فقیروں', note: 'Brother / dervishes (plural -ān)' },
+          { fa: 'مهاجران / فرشتگان', tr: 'muhājirān / firishtagān', ur: 'مہاجروں / فرشتوں', note: 'Migrants / angels (-e → -egān)' },
+          { fa: 'مرگ / توبه', tr: 'marg / tawba', ur: 'موت / توبہ', note: 'Death / repentance' },
+          { fa: 'بهشت / درگاه', tr: 'bihisht / dargāh', ur: 'بہشت / درگاہ', note: 'Paradise / divine court' }
+        ]
+      };
+
+      const FLASHCARDS = [
+        // Mahdavia phrases (10)
+        { id: 'fc-1', deck: 'Mahdavia', fa: 'نقل است که …', tr: 'naql ast ke …', ur: 'نقل ہے کہ / روایت ہے کہ …', en: 'It is narrated that…', note: 'Standard opening formula in Hashia Insaf Nama & Naqliyat' },
+        { id: 'fc-2', deck: 'Mahdavia', fa: 'طالبِ دنیا', tr: 'tālib-e dunyā', ur: 'دنیا کا طالب', en: 'Seeker of the world', note: 'Naqliyat #61 (ezafe link -e)' },
+        { id: 'fc-3', deck: 'Mahdavia', fa: 'منتظرِ فتوح', tr: 'muntazir-e futūh', ur: 'فتوح کا منتظر', en: 'Waiting for openings/provisions', note: 'Naqliyat #71' },
+        { id: 'fc-4', deck: 'Mahdavia', fa: 'پے در پے', tr: 'pay-dar-pay', ur: 'لگاتار / پے در پے', en: 'Continuously / back to back', note: 'Naqliyat #61' },
+        { id: 'fc-5', deck: 'Mahdavia', fa: 'عمل با اخلاص', tr: '‘amal bā ikhlās', ur: 'پر خلوص عمل', en: 'Sincere deed', note: 'Naqliyat #134' },
+        { id: 'fc-6', deck: 'Mahdavia', fa: 'خاطر با خدا هست؟', tr: 'khātir bā Khudā hast?', ur: 'کیا دل خدا کے ساتھ ہے؟', en: 'Is your heart with Allah?', note: 'Naqliyat #195' },
+        { id: 'fc-7', deck: 'Mahdavia', fa: 'جز ذکر بخدا رسیدن راه نیست', tr: 'juz zikr ba-Khudā rasidan rāh nist', ur: 'ذکر کے سوا خدا تک پہنچنے کا راستہ نہیں', en: 'There is no way to reach God except zikr', note: 'Naqliyat #192' },
+        { id: 'fc-8', deck: 'Mahdavia', fa: 'آنچه در بیان آید', tr: 'ān-che dar bayān āyad', ur: 'جو کچھ بیان میں آئے', en: 'Whatever can be explained', note: 'Naqliyat #226' },
+        { id: 'fc-9', deck: 'Mahdavia', fa: 'اتفاق برادران دینی', tr: 'ittifāq-e barādarān-e dini', ur: 'دینی بھائیوں کا اتفاق', en: 'Unity among brothers in faith', note: 'Naqliyat #240' },
+        { id: 'fc-10', deck: 'Mahdavia', fa: 'بوی ایمان می‌آید', tr: 'bū-ye imān mi-āyad', ur: 'ایمان کی بو آتی ہے', en: 'The fragrance of faith comes', note: 'Hashia Insaf Nama (Patan example)' },
+        // Core Vocab & Verbs (12)
+        { id: 'fc-11', deck: 'Vocab', fa: 'هر که / آنچه', tr: 'har ke / ān-che', ur: 'جو شخص / جو کچھ', en: 'Whoever / whatever', note: 'Relative pronouns in Persian prose' },
+        { id: 'fc-12', deck: 'Vocab', fa: 'نخواهد یافت', tr: 'nakhwāhad yāft', ur: 'نہیں پائے گا / نہ پاؤ گے', en: 'Will not find', note: 'Negative future (خواستن + short inf.)' },
+        { id: 'fc-13', deck: 'Vocab', fa: 'چگونه', tr: 'chigūna', ur: 'کیسے / کیونکر', en: 'How?', note: 'Naqliyat #189 & persian-to-urdu.md' },
+        { id: 'fc-14', deck: 'Vocab', fa: 'هیچ … نیست', tr: 'hich … nist', ur: 'کوئی … نہیں ہے', en: 'None / not any … is', note: 'Emphatic negation (Naqliyat #97)' },
+        { id: 'fc-15', deck: 'Vocab', fa: 'نزدیک', tr: 'nazdik', ur: 'قریب / نزدیک', en: 'Near', note: 'Preposition / adverb' },
+        { id: 'fc-16', deck: 'Vocab', fa: 'بسیار / هرگز', tr: 'bisyār / hargiz', ur: 'بہت / ہرگز', en: 'Very / never', note: 'Core adverbs (persian-to-urdu.md)' },
+        { id: 'fc-17', deck: 'Vocab', fa: 'اکنون / امروز', tr: 'aknūn / imroz', ur: 'اب / آج', en: 'Now / today', note: 'Time adverbs' },
+        { id: 'fc-18', deck: 'Vocab', fa: 'سخن / کار', tr: 'sukhan / kār', ur: 'بات / کام', en: 'Speech / work', note: 'Frequent lexical pair' },
+        { id: 'fc-19', deck: 'Vocab', fa: 'دست / چشم', tr: 'dast / chashm', ur: 'ہاتھ / آنکھ', en: 'Hand / eye', note: 'Body vocabulary (persian-to-urdu.md)' },
+        { id: 'fc-20', deck: 'Vocab', fa: 'فرمود / پرسید', tr: 'farmūd / pursid', ur: 'فرمایا / پوچھا', en: 'Said (honorific) / asked', note: 'Essential narrative verbs' },
+        { id: 'fc-21', deck: 'Vocab', fa: 'ببینید / بروید', tr: 'bi-binid / bi-rawid', ur: 'دیکھو / جاؤ', en: 'Look! / Go!', note: 'Plural imperatives' },
+        { id: 'fc-22', deck: 'Vocab', fa: 'واضح باد که', tr: 'wāzih bād ke', ur: 'واضح ہو کہ', en: 'Let it be clear that', note: 'Commentary formula' },
+        // Sufi Poetry Terms (10)
+        { id: 'fc-23', deck: 'Poetry', fa: 'بشنو', tr: 'bishnaw', ur: 'سنو', en: 'Listen! (imperative)', note: 'Rumi, Masnavi Daftar 1 opening' },
+        { id: 'fc-24', deck: 'Poetry', fa: 'جدایی‌ها', tr: 'judāyi-hā', ur: 'جدائیاں', en: 'Separations', note: 'Rumi, Masnavi Daftar 1 (plural -hā)' },
+        { id: 'fc-25', deck: 'Poetry', fa: 'ایزد', tr: 'Izad', ur: 'خدا', en: 'God (classical Persian)', note: 'Rumi, Masnavi Daftar 1 sh29' },
+        { id: 'fc-26', deck: 'Poetry', fa: 'جهد کن تا', tr: 'jahd kun tā', ur: 'کوشش کرو تاکہ', en: 'Strive so that', note: 'Rumi, Masnavi Daftar 6 sh18' },
+        { id: 'fc-27', deck: 'Poetry', fa: 'نیست / هست', tr: 'nist / hast', ur: 'نیستی / ہستی', en: 'Non-existence / existence', note: 'Rumi, Masnavi Daftar 6 sh18' },
+        { id: 'fc-28', deck: 'Poetry', fa: 'آفرینش', tr: 'āfarinesh', ur: 'پیدائش / تخلیق', en: 'Creation', note: 'Saadi, Gulistan (Bani Adam)' },
+        { id: 'fc-29', deck: 'Poetry', fa: 'گوهر', tr: 'gowhar', ur: 'جوہر / اصل', en: 'Essence / jewel', note: 'Saadi, Gulistan (Bani Adam)' },
+        { id: 'fc-30', deck: 'Poetry', fa: 'نشاید', tr: 'nashāyad', ur: 'مناسب نہیں', en: 'It is not fitting', note: 'Saadi, Gulistan (Bani Adam)' },
+        { id: 'fc-31', deck: 'Poetry', fa: 'هفت وادی', tr: 'haft wādi', ur: 'سات وادیاں', en: 'Seven Valleys', note: 'Attar, Mantiq-ut-Tayr' },
+        { id: 'fc-32', deck: 'Poetry', fa: 'خویش را دیدند', tr: 'khwish-rā didand', ur: 'اپنے آپ کو دیکھا', en: 'They saw themselves', note: 'Attar, Simorgh Finale' }
+      ];
+
+      // --- STORAGE ---
+      const STORAGE_KEY = 'farsi_tutor_state_v1';
+      function loadSaved() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            learnedLessons: state.learnedLessons,
+            masteredCards: state.masteredCards,
+            bestQuizScore: state.bestQuizScore
+          }));
+        } catch (e) {
+          // ignore storage errors in restricted previews
+        }
+      }
+
+      const saved = loadSaved();
+      const state = {
+        activeTab: 'lessons',
+        learnedLessons: saved.learnedLessons || {},
+        masteredCards: saved.masteredCards || {},
+        bestQuizScore: typeof saved.bestQuizScore === 'number' ? saved.bestQuizScore : null,
+        showTranslit: true,
+        lessonFilter: { level: 'all', theme: 'all', search: '' },
+        selectedWord: null,
+        poetryFilter: 'all',
+        grammarSubTab: 'formulas',
+        grammarSearch: '',
+        grammarQuizMode: false,
+        grammarRevealed: {},
+        fcDeck: 'all',
+        fcOrder: FLASHCARDS.map(c => c.id),
+        fcIndex: 0,
+        fcFlipped: false,
+        quizMode: 'mixed',
+        quizQuestions: [],
+        quizCurrent: 0,
+        quizScore: 0,
+        quizSelected: null,
+        quizFinished: false
+      };
+
+      // --- HELPERS ---
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function speakFarsi(text) {
+        if (!('speechSynthesis' in window)) {
+          showToast('Read-aloud is not supported in this browser.');
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          const voices = window.speechSynthesis.getVoices() || [];
+          const faVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('fa'));
+          const urVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('ur') || (v.lang || '').toLowerCase().startsWith('ar'));
+          if (faVoice) {
+            utter.voice = faVoice;
+            utter.lang = faVoice.lang;
+          } else if (urVoice) {
+            utter.voice = urVoice;
+            utter.lang = urVoice.lang;
+            showToast('No Farsi voice found; using closest RTL voice.');
+          } else {
+            utter.lang = 'fa-IR';
+            showToast('No Persian voice installed on this device.');
+          }
+          utter.rate = 0.85;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          showToast('Audio playback unavailable here.');
+        }
+      }
+
+      function updateHeaderStats() {
+        const learnedCount = LESSONS.filter(l => state.learnedLessons[l.id]).length;
+        const masteredCount = FLASHCARDS.filter(c => state.masteredCards[c.id] === 'mastered').length;
+        document.getElementById('stat-learned').textContent = learnedCount + '/' + LESSONS.length;
+        document.getElementById('stat-cards').textContent = masteredCount + '/' + FLASHCARDS.length;
+        document.getElementById('stat-quiz').textContent = state.bestQuizScore !== null ? state.bestQuizScore + '/10' : '—';
+      }
+
+      // --- TABS ---
+      function switchTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+          if (btn.dataset.tab !== tab) {
+            btn.classList.add('border-[#E5DCCB]', 'bg-white', 'text-slate-700');
+          } else {
+            btn.classList.remove('border-[#E5DCCB]', 'bg-white', 'text-slate-700');
+          }
+        });
+        ['lessons', 'poetry', 'grammar', 'flashcards', 'quiz'].forEach(t => {
+          const sec = document.getElementById('view-' + t);
+          if (sec) sec.classList.toggle('hidden', t !== tab);
+        });
+        if (tab === 'quiz' && state.quizQuestions.length === 0) {
+          startQuiz();
+        }
+      }
+
+      // --- LESSONS RENDER ---
+      function getFilteredLessons() {
+        const q = state.lessonFilter.search.trim().toLowerCase();
+        return LESSONS.filter(l => {
+          if (state.lessonFilter.level !== 'all' && l.level !== state.lessonFilter.level) return false;
+          if (state.lessonFilter.theme !== 'all' && l.theme !== state.lessonFilter.theme) return false;
+          if (q) {
+            const hay = (l.farsi + ' ' + l.urdu + ' ' + l.english + ' ' + l.translit + ' ' + l.source + ' ' + l.theme).toLowerCase();
+            return hay.includes(q);
+          }
+          return true;
+        });
+      }
+
+      function renderLessons() {
+        const list = getFilteredLessons();
+        const countEl = document.getElementById('lessons-count');
+        const container = document.getElementById('lessons-list');
+        countEl.textContent = 'Showing ' + list.length + ' of ' + LESSONS.length + ' grounded lessons · Click any Persian word chip for Urdu/English breakdown.';
+
+        if (list.length === 0) {
+          container.innerHTML = '<div class="card p-8 text-center text-sm text-slate-500">No lessons match your current filter. Try clearing the search box.</div>';
+          return;
+        }
+
+        container.innerHTML = list.map(l => {
+          const isLearned = !!state.learnedLessons[l.id];
+          const levelColor = l.level === 'Beginner'
+            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+            : l.level === 'Intermediate'
+              ? 'bg-amber-50 text-amber-800 border border-amber-200'
+              : 'bg-rose-50 text-rose-800 border border-rose-200';
+
+          const chipsHtml = l.words.map((w, idx) => {
+            const sel = state.selectedWord && state.selectedWord.lessonId === l.id && state.selectedWord.idx === idx;
+            return `<button type="button" class="word-chip ${sel ? 'selected' : ''}" data-lesson="${l.id}" data-widx="${idx}">
+              <span class="font-fa text-base font-semibold leading-normal">${escapeHtml(w.fa)}</span>
+              ${state.showTranslit ? `<span class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(w.tr)}</span>` : ''}
+            </button>`;
+          }).join('');
+
+          let wordDetailHtml = '';
+          if (state.selectedWord && state.selectedWord.lessonId === l.id) {
+            const w = l.words[state.selectedWord.idx];
+            if (w) {
+              wordDetailHtml = `<div class="mt-3 p-3 rounded-xl bg-[#E6F2EB]/70 border border-[#0F5132]/20 flex flex-wrap items-center justify-between gap-2 text-sm">
+                <div class="flex items-center gap-3 flex-wrap">
+                  <span class="font-fa text-xl font-bold text-[#0F5132]">${escapeHtml(w.fa)}</span>
+                  <span class="text-xs italic text-slate-600">(${escapeHtml(w.tr)})</span>
+                  <span class="font-ur text-base text-[#0F5132] font-semibold">${escapeHtml(w.ur)}</span>
+                  <span class="text-slate-700">· <strong>${escapeHtml(w.en)}</strong></span>
+                </div>
+                <span class="pill bg-white text-[#0F5132] border border-[#0F5132]/20">${escapeHtml(w.role)}</span>
+              </div>`;
+            }
+          }
+
+          return `<article class="card p-5 sm:p-6 ${isLearned ? 'border-l-4 border-l-[#0F5132]' : ''}">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="pill ${levelColor}">${escapeHtml(l.level)}</span>
+                <span class="pill bg-[#F7EFE0] text-[#8C6621]">${escapeHtml(l.theme)}</span>
+                <span class="text-xs text-slate-500 font-medium">${escapeHtml(l.source)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" class="speak-btn text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[#E5DCCB] bg-[#FCFBF8] hover:bg-[#F4ECE0]" data-speak="${escapeHtml(l.farsi)}" title="Read aloud">🔊 Listen</button>
+                <button type="button" class="learn-btn text-xs font-semibold px-3 py-1.5 rounded-lg border transition ${isLearned ? 'bg-[#0F5132] text-white border-[#0F5132]' : 'bg-white text-slate-700 border-[#E5DCCB] hover:bg-[#E6F2EB] hover:text-[#0F5132]'}" data-learn="${l.id}">${isLearned ? 'Learned ✓' : 'Mark Learned'}</button>
+              </div>
+            </div>
+
+            <div class="bg-[#FCFBF8] border border-[#EFE7D8] rounded-xl p-4 mb-3">
+              <p class="font-fa text-xl sm:text-2xl font-medium text-[#143D2B]">${escapeHtml(l.farsi)}</p>
+              ${state.showTranslit ? `<p class="text-xs sm:text-sm text-slate-500 italic mt-2">${escapeHtml(l.translit)}</p>` : ''}
+            </div>
+
+            <div class="mb-3">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Word-by-Word Breakdown</div>
+              <div class="flex flex-wrap gap-2" dir="rtl">${chipsHtml}</div>
+              ${wordDetailHtml}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-[#EFE7D8]">
+              <div class="bg-[#FAF6EE] rounded-lg p-3">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#8C6621] mb-1">Urdu Meaning</div>
+                <p class="font-ur text-sm sm:text-base text-slate-800">${escapeHtml(l.urdu)}</p>
+              </div>
+              <div class="bg-[#FAF6EE] rounded-lg p-3">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#0F5132] mb-1">English Meaning</div>
+                <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(l.english)}</p>
+              </div>
+            </div>
+
+            <div class="mt-3 text-xs text-slate-600 bg-[#F4F8F5] border border-[#DCEAE0] rounded-lg px-3 py-2">
+              <strong class="text-[#0F5132]">Grammar Spotlight:</strong> ${escapeHtml(l.grammar)}
+            </div>
+          </article>`;
+        }).join('');
+      }
+
+      // --- POETRY RENDER ---
+      function renderPoetry() {
+        const list = state.poetryFilter === 'all' ? POETRY : POETRY.filter(p => p.poet === state.poetryFilter);
+        const container = document.getElementById('poetry-list');
+        container.innerHTML = list.map(p => {
+          const linesFa = p.farsi.split('\n').map(line => `<div class="font-fa text-xl sm:text-2xl text-[#143D2B]">${escapeHtml(line)}</div>`).join('');
+          const linesTr = p.translit.split('\n').map(line => `<div class="text-xs sm:text-sm text-slate-500 italic">${escapeHtml(line)}</div>`).join('');
+          const vocabHtml = p.vocab.map(v => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FCFBF8] border border-[#E5DCCB] text-xs">
+            <span class="font-fa font-bold text-[#0F5132]">${escapeHtml(v.fa)}</span>
+            <span class="text-slate-600">= ${escapeHtml(v.meaning)}</span>
+          </span>`).join('');
+
+          return `<article class="card p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="pill bg-[#0F5132] text-white">${escapeHtml(p.poet)}</span>
+                  <span class="text-sm font-bold text-slate-800">${escapeHtml(p.fullName)}</span>
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(p.work)}</div>
+              </div>
+              <button type="button" class="speak-btn text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-[#E5DCCB] bg-[#FCFBF8] hover:bg-[#F4ECE0]" data-speak="${escapeHtml(p.farsi.replace(/\n/g, ' '))}">🔊 Listen</button>
+            </div>
+
+            <div class="bg-[#FCFBF8] border border-[#EFE7D8] rounded-xl p-4 sm:p-5 text-center space-y-1.5 mb-4">
+              ${linesFa}
+              ${state.showTranslit ? `<div class="pt-2 space-y-0.5 border-t border-[#EFE7D8]/70 mt-2">${linesTr}</div>` : ''}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+              <div class="bg-[#FAF6EE] rounded-lg p-3">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#8C6621] mb-1">Urdu Translation</div>
+                <p class="font-ur text-sm sm:text-base text-slate-800">${escapeHtml(p.urdu)}</p>
+              </div>
+              <div class="bg-[#FAF6EE] rounded-lg p-3">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-[#0F5132] mb-1">English Translation</div>
+                <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">${escapeHtml(p.english)}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-3">${vocabHtml}</div>
+
+            <div class="text-xs text-slate-600 bg-[#F7EFE0]/60 border border-[#E5D3B3] rounded-lg px-3 py-2">
+              <strong class="text-[#8C6621]">Bridge to Mahdavia Prose:</strong> ${escapeHtml(p.note)}
+            </div>
+          </article>`;
+        }).join('');
+      }
+
+      // --- GRAMMAR RENDER ---
+      function renderGrammar() {
+        const container = document.getElementById('grammar-content');
+        document.querySelectorAll('.gsub-btn').forEach(b => {
+          const active = b.dataset.gsub === state.grammarSubTab;
+          b.className = 'gsub-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap ' +
+            (active ? 'bg-[#0F5132] text-white' : 'bg-[#F4ECE0] text-slate-700 hover:bg-[#E6F2EB]');
+        });
+
+        if (state.grammarSubTab === 'ezafe') {
+          container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="card p-5 space-y-3">
+              <h3 class="text-base font-bold text-[#0F5132]">1. The Ezafe (<span class="font-fa">ـِ</span> / <em>-e</em>) Link</h3>
+              <p class="text-sm text-slate-700">The ezafe links a noun to a following possessor or adjective — the reverse word order of Urdu <span class="font-ur">کا / کی / کے</span>.</p>
+              <div class="space-y-2 text-sm">
+                <div class="p-3 rounded-lg bg-[#FCFBF8] border border-[#E5DCCB] flex items-center justify-between gap-2">
+                  <span class="font-fa text-lg text-[#0F5132]">بوی ایمان</span>
+                  <span class="text-xs text-slate-500 italic">bū-ye imān</span>
+                  <span class="font-ur text-sm">ایمان کی بو</span>
+                </div>
+                <div class="p-3 rounded-lg bg-[#FCFBF8] border border-[#E5DCCB] flex items-center justify-between gap-2">
+                  <span class="font-fa text-lg text-[#0F5132]">طالبِ دنیا</span>
+                  <span class="text-xs text-slate-500 italic">tālib-e dunyā</span>
+                  <span class="font-ur text-sm">دنیا کا طالب</span>
+                </div>
+                <div class="p-3 rounded-lg bg-[#FCFBF8] border border-[#E5DCCB] flex items-center justify-between gap-2">
+                  <span class="font-fa text-lg text-[#0F5132]">انکارِ مہدی</span>
+                  <span class="text-xs text-slate-500 italic">inkār-e Mahdi</span>
+                  <span class="font-ur text-sm">مہدی کا انکار</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-500">Tip: When the first word ends in a vowel (like <span class="font-fa">بو</span>), add <span class="font-fa">ی</span> (<em>-ye</em>).</p>
+            </div>
+
+            <div class="card p-5 space-y-3">
+              <h3 class="text-base font-bold text-[#0F5132]">2. The Postposition <span class="font-fa">را</span> (<em>rā</em>)</h3>
+              <p class="text-sm text-slate-700">In classical Mahdavia Persian, <span class="font-fa">را</span> usually marks a definite direct object or recipient — mirroring Urdu <span class="font-ur">کو</span> (or sometimes dropped).</p>
+              <div class="space-y-2 text-sm">
+                <div class="p-3 rounded-lg bg-[#FCFBF8] border border-[#E5DCCB]">
+                  <div class="font-fa text-lg text-[#0F5132]">خدا را بحکایت نخواهند یافت</div>
+                  <div class="text-xs text-slate-600 mt-1"><em>Naqliyat #192:</em> Marks <strong>خدا</strong> as the direct object (“will not find Allah”).</div>
+                </div>
+                <div class="p-3 rounded-lg bg-[#FCFBF8] border border-[#E5DCCB]">
+                  <div class="font-fa text-lg text-[#0F5132]">دینِ خدائے را بدو چیز نصرت است</div>
+                  <div class="text-xs text-slate-600 mt-1"><em>Naqliyat #240:</em> Benefactive meaning (“for the religion of Allah, there is victory…”).</div>
+                </div>
+                <div class="p-3 rounded-lg bg-[#FCFBF8] border border-[#E5DCCB]">
+                  <div class="font-fa text-lg text-[#0F5132]">خویش را دیدند سیمرغِ تمام</div>
+                  <div class="text-xs text-slate-600 mt-1"><em>Attar:</em> Reflexive object (“they saw themselves as…”).</div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+          return;
+        }
+
+        const q = state.grammarSearch.trim().toLowerCase();
+        const rows = (GRAMMAR[state.grammarSubTab] || []).filter(r => {
+          if (!q) return true;
+          return (r.fa + ' ' + r.tr + ' ' + r.ur + ' ' + r.note).toLowerCase().includes(q);
+        });
+
+        if (rows.length === 0) {
+          container.innerHTML = '<div class="card p-8 text-center text-sm text-slate-500">No grammar entries match your search.</div>';
+          return;
+        }
+
+        const bodyHtml = rows.map((r, i) => {
+          const rowKey = state.grammarSubTab + '-' + i;
+          const hidden = state.grammarQuizMode && !state.grammarRevealed[rowKey];
+          return `<tr class="border-t border-[#EFE7D8] hover:bg-[#FAF6EE]/70 transition cursor-pointer g-row" data-gkey="${rowKey}">
+            <td class="px-4 py-3 font-fa text-lg font-semibold text-[#0F5132] whitespace-nowrap">${escapeHtml(r.fa)}</td>
+            <td class="px-4 py-3 text-xs sm:text-sm italic text-slate-500">${escapeHtml(r.tr)}</td>
+            <td class="px-4 py-3 font-ur text-base text-slate-800">${hidden ? '<span class="inline-block text-xs font-sans px-2.5 py-1 rounded bg-[#E5DCCB]/70 text-slate-600">Tap to reveal Urdu</span>' : escapeHtml(r.ur)}</td>
+            <td class="px-4 py-3 text-xs text-slate-600 hidden sm:table-cell">${escapeHtml(r.note)}</td>
+          </tr>`;
+        }).join('');
+
+        container.innerHTML = `<div class="card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-[#F4ECE0] text-xs uppercase tracking-wider text-[#6E5629]">
+                <tr>
+                  <th class="px-4 py-2.5 text-right">Persian</th>
+                  <th class="px-4 py-2.5">Transliteration</th>
+                  <th class="px-4 py-2.5 text-right">Urdu Equivalent</th>
+                  <th class="px-4 py-2.5 hidden sm:table-cell">Note</th>
+                </tr>
+              </thead>
+              <tbody>${bodyHtml}</tbody>
+            </table>
+          </div>
+        </div>`;
+      }
+
+      // --- FLASHCARDS ---
+      function getDeckIds() {
+        const allowed = state.fcDeck === 'all'
+          ? FLASHCARDS.map(c => c.id)
+          : FLASHCARDS.filter(c => c.deck === state.fcDeck).map(c => c.id);
+        return state.fcOrder.filter(id => allowed.includes(id));
+      }
+
+      function renderFlashcard() {
+        const ids = getDeckIds();
+        if (ids.length === 0) return;
+        if (state.fcIndex >= ids.length) state.fcIndex = 0;
+        if (state.fcIndex < 0) state.fcIndex = ids.length - 1;
+
+        const card = FLASHCARDS.find(c => c.id === ids[state.fcIndex]);
+        const status = state.masteredCards[card.id];
+        const masteredInDeck = ids.filter(id => state.masteredCards[id] === 'mastered').length;
+
+        document.getElementById('fc-counter').textContent = 'Card ' + (state.fcIndex + 1) + ' of ' + ids.length;
+        document.getElementById('fc-mastery-label').textContent = masteredInDeck + ' / ' + ids.length + ' mastered';
+        document.getElementById('fc-progress-bar').style.width = Math.round((masteredInDeck / ids.length) * 100) + '%';
+
+        document.getElementById('fc-front-badge').textContent = card.deck;
+        document.getElementById('fc-front-farsi').textContent = card.fa;
+        const trEl = document.getElementById('fc-front-translit');
+        trEl.textContent = card.tr;
+        trEl.classList.toggle('hidden', !state.showTranslit);
+
+        document.getElementById('fc-back-status').textContent = status === 'mastered' ? 'Mastered ✓' : status === 'review' ? 'Needs Review' : 'Meaning';
+        document.getElementById('fc-back-urdu').textContent = card.ur;
+        document.getElementById('fc-back-english').textContent = card.en;
+        document.getElementById('fc-back-note').textContent = card.note;
+
+        document.getElementById('flashcard-inner').classList.toggle('is-flipped', state.fcFlipped);
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      // --- QUIZ ---
+      function buildQuizQuestions(mode) {
+        let pool = [];
+        if (mode === 'grammar') {
+          pool = [...GRAMMAR.function, ...GRAMMAR.verbs].map(g => ({
+            promptFa: g.fa,
+            promptTr: g.tr,
+            askLabel: 'What is the Urdu equivalent?',
+            answer: g.ur,
+            answerLang: 'ur',
+            explain: g.fa + ' (' + g.tr + ') = ' + g.ur + ' — ' + g.note,
+            distractorPool: [...GRAMMAR.function, ...GRAMMAR.verbs].map(x => x.ur)
+          }));
+        } else {
+          pool = FLASHCARDS.map(c => {
+            const useUr = mode === 'ur' || (mode === 'mixed' && Math.random() < 0.5);
+            return {
+              promptFa: c.fa,
+              promptTr: c.tr,
+              askLabel: useUr ? 'Select the matching Urdu meaning:' : 'Select the matching English meaning:',
+              answer: useUr ? c.ur : c.en,
+              answerLang: useUr ? 'ur' : 'en',
+              explain: c.fa + ' → ' + c.ur + ' / ' + c.en + ' (' + c.note + ')',
+              distractorPool: FLASHCARDS.map(x => useUr ? x.ur : x.en)
+            };
+          });
+        }
+
+        const chosen = shuffleArray(pool).slice(0, 10);
+        return chosen.map(item => {
+          const uniqDistractors = Array.from(new Set(item.distractorPool.filter(d => d !== item.answer)));
+          const opts = shuffleArray([item.answer, ...shuffleArray(uniqDistractors).slice(0, 3)]);
+          return {
+            promptFa: item.promptFa,
+            promptTr: item.promptTr,
+            askLabel: item.askLabel,
+            options: opts,
+            answerIndex: opts.indexOf(item.answer),
+            answerLang: item.answerLang,
+            explain: item.explain
+          };
+        });
+      }
+
+      function startQuiz() {
+        state.quizQuestions = buildQuizQuestions(state.quizMode);
+        state.quizCurrent = 0;
+        state.quizScore = 0;
+        state.quizSelected = null;
+        state.quizFinished = false;
+        renderQuiz();
+      }
+
+      function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        if (state.quizFinished) {
+          const pct = Math.round((state.quizScore / state.quizQuestions.length) * 100);
+          const msg = pct >= 90 ? 'Mumtaz! Outstanding mastery.' : pct >= 70 ? 'Well done! Strong command of the texts.' : 'Good practice — review your flashcards and try again.';
+          container.innerHTML = `<div class="card p-8 text-center space-y-4">
+            <div class="text-sm font-semibold text-[#8C6621] uppercase tracking-wider">Round Complete</div>
+            <div class="text-5xl font-bold text-[#0F5132]">${state.quizScore} / ${state.quizQuestions.length}</div>
+            <div class="text-sm text-slate-600">${pct}% · ${escapeHtml(msg)}</div>
+            <div class="pt-2 flex items-center justify-center gap-3">
+              <button type="button" id="quiz-retry-btn" class="px-5 py-2.5 rounded-xl bg-[#0F5132] text-white text-sm font-semibold hover:bg-[#196B45]">Start New Round</button>
+              <button type="button" id="quiz-go-fc" class="px-5 py-2.5 rounded-xl border border-[#E5DCCB] bg-white text-slate-700 text-sm font-semibold hover:bg-[#F4ECE0]">Review Flashcards</button>
+            </div>
+          </div>`;
+          return;
+        }
+
+        const q = state.quizQuestions[state.quizCurrent];
+        if (!q) return;
+
+        const progressPct = Math.round(((state.quizCurrent + (state.quizSelected !== null ? 1 : 0)) / state.quizQuestions.length) * 100);
+        const optionsHtml = q.options.map((opt, idx) => {
+          let cls = 'border-[#E5DCCB] bg-[#FCFBF8] hover:border-[#0F5132] hover:bg-[#E6F2EB]/50';
+          if (state.quizSelected !== null) {
+            if (idx === q.answerIndex) {
+              cls = 'border-emerald-600 bg-emerald-50 text-emerald-900 font-semibold';
+            } else if (idx === state.quizSelected && idx !== q.answerIndex) {
+              cls = 'border-rose-500 bg-rose-50 text-rose-900';
+            } else {
+              cls = 'border-[#E5DCCB] bg-white opacity-60';
+            }
+          }
+          const fontCls = q.answerLang === 'ur' ? 'font-ur text-lg text-right' : 'text-sm sm:text-base text-left';
+          return `<button type="button" class="quiz-opt w-full px-4 py-3 rounded-xl border transition ${cls} ${fontCls}" data-opt="${idx}" ${state.quizSelected !== null ? 'disabled' : ''}>${escapeHtml(opt)}</button>`;
+        }).join('');
+
+        let feedbackHtml = '';
+        if (state.quizSelected !== null) {
+          const correct = state.quizSelected === q.answerIndex;
+          feedbackHtml = `<div class="mt-4 p-4 rounded-xl border ${correct ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}">
+            <div class="font-bold text-sm mb-1">${correct ? 'Correct ✓' : 'Not quite'}</div>
+            <div class="text-xs leading-relaxed">${escapeHtml(q.explain)}</div>
+            <button type="button" id="quiz-next-btn" class="mt-3 px-4 py-2 rounded-lg bg-[#0F5132] text-white text-xs font-semibold hover:bg-[#196B45]">${state.quizCurrent + 1 < state.quizQuestions.length ? 'Next Question →' : 'See Score'}</button>
+          </div>`;
+        }
+
+        container.innerHTML = `<div class="card p-5 sm:p-6">
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <span>Question ${state.quizCurrent + 1} of ${state.quizQuestions.length}</span>
+            <span class="font-semibold text-[#0F5132]">Score: ${state.quizScore}</span>
+          </div>
+          <div class="w-full h-1.5 bg-[#E5DCCB] rounded-full overflow-hidden mb-5">
+            <div class="h-full bg-[#0F5132] transition-all duration-300" style="width:${progressPct}%;"></div>
+          </div>
+
+          <div class="text-xs font-semibold uppercase tracking-wider text-[#8C6621] mb-2">${escapeHtml(q.askLabel)}</div>
+          <div class="bg-[#FCFBF8] border border-[#EFE7D8] rounded-xl p-5 text-center mb-4">
+            <div class="font-fa text-2xl sm:text-3xl font-bold text-[#0F5132]">${escapeHtml(q.promptFa)}</div>
+            ${state.showTranslit ? `<div class="text-xs text-slate-500 italic mt-2">${escapeHtml(q.promptTr)}</div>` : ''}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${optionsHtml}</div>
+          ${feedbackHtml}
+        </div>`;
+      }
+
+      // --- EVENT LISTENERS ---
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      function syncTranslitToggles(val) {
+        state.showTranslit = val;
+        document.getElementById('toggle-translit').checked = val;
+        document.getElementById('toggle-translit-mobile').checked = val;
+        renderLessons();
+        renderPoetry();
+        renderFlashcard();
+        if (state.activeTab === 'quiz') renderQuiz();
+      }
+      document.getElementById('toggle-translit').addEventListener('change', e => syncTranslitToggles(e.target.checked));
+      document.getElementById('toggle-translit-mobile').addEventListener('change', e => syncTranslitToggles(e.target.checked));
+
+      document.getElementById('filter-level').addEventListener('change', e => {
+        state.lessonFilter.level = e.target.value;
+        renderLessons();
+      });
+      document.getElementById('filter-theme').addEventListener('change', e => {
+        state.lessonFilter.theme = e.target.value;
+        renderLessons();
+      });
+      const lessonSearchInput = document.getElementById('lesson-search');
+      const lessonSearchClear = document.getElementById('lesson-search-clear');
+      lessonSearchInput.addEventListener('input', e => {
+        state.lessonFilter.search = e.target.value;
+        lessonSearchClear.classList.toggle('hidden', !e.target.value);
+        renderLessons();
+      });
+      lessonSearchClear.addEventListener('click', () => {
+        lessonSearchInput.value = '';
+        state.lessonFilter.search = '';
+        lessonSearchClear.classList.add('hidden');
+        renderLessons();
+      });
+
+      // Delegated clicks inside Lessons
+      document.getElementById('lessons-list').addEventListener('click', e => {
+        const chip = e.target.closest('.word-chip');
+        if (chip) {
+          const lid = chip.dataset.lesson;
+          const idx = parseInt(chip.dataset.widx, 10);
+          if (state.selectedWord && state.selectedWord.lessonId === lid && state.selectedWord.idx === idx) {
+            state.selectedWord = null;
+          } else {
+            state.selectedWord = { lessonId: lid, idx };
+          }
+          renderLessons();
+          return;
+        }
+        const learnBtn = e.target.closest('.learn-btn');
+        if (learnBtn) {
+          const lid = learnBtn.dataset.learn;
+          state.learnedLessons[lid] = !state.learnedLessons[lid];
+          saveState();
+          updateHeaderStats();
+          renderLessons();
+          showToast(state.learnedLessons[lid] ? 'Lesson marked as learned!' : 'Lesson moved back to study list.');
+          return;
+        }
+        const speakBtn = e.target.closest('.speak-btn');
+        if (speakBtn) {
+          speakFarsi(speakBtn.dataset.speak);
+        }
+      });
+
+      // Poetry events
+      document.querySelectorAll('.poet-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.poetryFilter = btn.dataset.poet;
+          document.querySelectorAll('.poet-btn').forEach(b => {
+            const active = b.dataset.poet === state.poetryFilter;
+            b.className = 'poet-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition ' +
+              (active ? 'border-[#0F5132] bg-[#0F5132] text-white' : 'border-[#E5DCCB] bg-white text-slate-700 hover:bg-[#E6F2EB]');
+          });
+          renderPoetry();
+        });
+      });
+      document.getElementById('poetry-list').addEventListener('click', e => {
+        const speakBtn = e.target.closest('.speak-btn');
+        if (speakBtn) speakFarsi(speakBtn.dataset.speak);
+      });
+
+      // Grammar events
+      document.querySelectorAll('.gsub-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.grammarSubTab = btn.dataset.gsub;
+          renderGrammar();
+        });
+      });
+      document.getElementById('grammar-search').addEventListener('input', e => {
+        state.grammarSearch = e.target.value;
+        renderGrammar();
+      });
+      document.getElementById('grammar-quiz-toggle').addEventListener('change', e => {
+        state.grammarQuizMode = e.target.checked;
+        if (!state.grammarQuizMode) state.grammarRevealed = {};
+        renderGrammar();
+      });
+      document.getElementById('grammar-content').addEventListener('click', e => {
+        const row = e.target.closest('.g-row');
+        if (row && state.grammarQuizMode) {
+          const key = row.dataset.gkey;
+          state.grammarRevealed[key] = !state.grammarRevealed[key];
+          renderGrammar();
+        }
+      });
+
+      // Flashcards events
+      document.getElementById('fc-deck').addEventListener('change', e => {
+        state.fcDeck = e.target.value;
+        state.fcIndex = 0;
+        state.fcFlipped = false;
+        renderFlashcard();
+      });
+      document.getElementById('flashcard-inner').addEventListener('click', () => {
+        state.fcFlipped = !state.fcFlipped;
+        renderFlashcard();
+      });
+      document.getElementById('fc-prev').addEventListener('click', () => {
+        state.fcIndex -= 1;
+        state.fcFlipped = false;
+        renderFlashcard();
+      });
+      document.getElementById('fc-next').addEventListener('click', () => {
+        state.fcIndex += 1;
+        state.fcFlipped = false;
+        renderFlashcard();
+      });
+      document.getElementById('fc-master').addEventListener('click', () => {
+        const ids = getDeckIds();
+        const cid = ids[state.fcIndex];
+        if (!cid) return;
+        state.masteredCards[cid] = 'mastered';
+        saveState();
+        updateHeaderStats();
+        state.fcIndex += 1;
+        state.fcFlipped = false;
+        renderFlashcard();
+        showToast('Card marked as mastered!');
+      });
+      document.getElementById('fc-review').addEventListener('click', () => {
+        const ids = getDeckIds();
+        const cid = ids[state.fcIndex];
+        if (!cid) return;
+        state.masteredCards[cid] = 'review';
+        saveState();
+        updateHeaderStats();
+        state.fcIndex += 1;
+        state.fcFlipped = false;
+        renderFlashcard();
+        showToast('Added to review queue.');
+      });
+      document.getElementById('fc-shuffle').addEventListener('click', () => {
+        state.fcOrder = shuffleArray(state.fcOrder);
+        state.fcIndex = 0;
+        state.fcFlipped = false;
+        renderFlashcard();
+        showToast('Deck shuffled.');
+      });
+      document.getElementById('fc-reset').addEventListener('click', () => {
+        state.masteredCards = {};
+        saveState();
+        updateHeaderStats();
+        renderFlashcard();
+        showToast('Flashcard mastery reset.');
+      });
+
+      // Keyboard shortcuts for Flashcards
+      document.addEventListener('keydown', e => {
+        if (state.activeTab !== 'flashcards') return;
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          state.fcFlipped = !state.fcFlipped;
+          renderFlashcard();
+        } else if (e.code === 'ArrowRight') {
+          state.fcIndex += 1;
+          state.fcFlipped = false;
+          renderFlashcard();
+        } else if (e.code === 'ArrowLeft') {
+          state.fcIndex -= 1;
+          state.fcFlipped = false;
+          renderFlashcard();
+        }
+      });
+
+      // Quiz events
+      document.getElementById('quiz-mode').addEventListener('change', e => {
+        state.quizMode = e.target.value;
+        startQuiz();
+      });
+      document.getElementById('quiz-restart').addEventListener('click', () => startQuiz());
+      document.getElementById('quiz-container').addEventListener('click', e => {
+        const optBtn = e.target.closest('.quiz-opt');
+        if (optBtn && state.quizSelected === null) {
+          const chosen = parseInt(optBtn.dataset.opt, 10);
+          state.quizSelected = chosen;
+          const q = state.quizQuestions[state.quizCurrent];
+          if (chosen === q.answerIndex) state.quizScore += 1;
+          renderQuiz();
+          return;
+        }
+        if (e.target.id === 'quiz-next-btn') {
+          if (state.quizCurrent + 1 < state.quizQuestions.length) {
+            state.quizCurrent += 1;
+            state.quizSelected = null;
+          } else {
+            state.quizFinished = true;
+            if (state.bestQuizScore === null || state.quizScore > state.bestQuizScore) {
+              state.bestQuizScore = state.quizScore;
+              saveState();
+              updateHeaderStats();
+            }
+          }
+          renderQuiz();
+          return;
+        }
+        if (e.target.id === 'quiz-retry-btn') {
+          startQuiz();
+          return;
+        }
+        if (e.target.id === 'quiz-go-fc') {
+          switchTab('flashcards');
+        }
+      });
+
+      // --- INIT ---
+      updateHeaderStats();
+      renderLessons();
+      renderPoetry();
+      renderGrammar();
+      renderFlashcard();
+    })();
+  </script>
+</body>
+</html>
